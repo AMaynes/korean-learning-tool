@@ -65,6 +65,7 @@ korean-learning-tool/
 | `src/data/libraryGroups.ts` | Defines the semantic groups and reading order for library lists. |
 | `src/data/words.ts` | Owns starter lexical vocabulary and semantic tags. |
 | `src/engine/exercises.ts` | Generates study exercises from active decks and evaluates known alternatives. |
+| `src/engine/grammarFeedback.ts` | Explains forms and translates the finished particle or conjugation card. |
 | `src/engine/korean.ts` | Applies phonological variants and stems/endings to known word classes. |
 | `src/engine/mastery.ts` | Weights vocabulary cards using recent typed answers. |
 | `scripts/build-hangul-audio.py` | Renders Korean audio for the alphabet and all listening prompts listed by scripts/korean-prompts.mjs. |
@@ -74,7 +75,8 @@ korean-learning-tool/
 | `src/views/App.tsx` | Owns navigation, active selections, and study-state lifecycle. |
 | `src/views/Intro.tsx` | Guides learners through word categories and a worked sentence, with an interactive glossary. |
 | `src/views/Library.tsx` | Displays bundled vocabulary decks in a compact searchable table. |
-| `src/views/Practice.tsx` | Houses grammar, sentence, dictation, and conversation interactions. |
+| `src/views/VideoResources.tsx` | Lists Korean input and dialogue videos for the two resource pages. |
+| `src/views/Practice.tsx` | Houses grammar and sentence interactions. |
 | `src/views/Pronunciation.tsx` | Presents the two Pronouncing Hangul decks with playback and self-rating. |
 | `src/views/Recall.tsx` | Houses mental flashcards and adaptive typing practice. |
 | `src/views/Settings.tsx` | Houses list configuration, preferences, resets, and backups. |

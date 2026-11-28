@@ -1,6 +1,6 @@
 # Korean Learning Tool
 
-A standalone Korean practice workspace for English-speaking learners. Study words and grammar in Hangul, then use independently selected vocabulary lists in recall, sentence practice, dictation, and conversation. The default page opens the practice tool. The separate Intro diagrams Hangul blocks and breaks down grammar with worked examples.
+A standalone Korean practice workspace for English-speaking learners. Study words and grammar in Hangul, then use independently selected vocabulary lists in recall and sentence practice. The default page opens the practice tool. The separate Intro diagrams Hangul blocks and breaks down grammar with worked examples.
 
 **Website** [Korean Learning Tool](https://amaynes.github.io/korean-learning-tool/)
 
@@ -17,15 +17,16 @@ Open the URL printed by Vite.
 
 ## System overview
 
-The vocabulary registry resolves eight independent categories. Exercise engines use those selections for grammar and listening, and the recall scheduler uses stable list and entry IDs. IndexedDB stores active deck selections, settings, and progress. The static app requires no account or backend.
+The vocabulary registry resolves eight independent categories. Exercise engines use those selections for grammar practice, and the recall scheduler uses stable list and entry IDs. IndexedDB stores active deck selections, settings, and progress. The static app requires no account or backend.
 
 ## Study modules
 
-- **Pronouncing Hangul** includes 21 vowel and 19 consonant flashcards. Play or reveal the sound, rate yourself, or choose Next to skip without affecting your score.
+- **Intro → Hangul + Pronunciation** includes 21 vowel and 19 consonant flashcards. Play or reveal the sound, rate yourself, or choose Next to skip without affecting your score.
 - **Vocabulary Library** groups related words and forms together in each searchable list, with examples for particles and endings.
 - **Vocabulary Recall** offers mental and typed practice, including **Korean Sound → English** for listening recall. Typed practice draws recently missed cards more often and recently correct cards less often. Tap the card’s info button for instructions.
-- **Grammar Trainer** covers particle practice, conjugation, sentence writing, and word-by-word sentence decoding. Open-ended alternatives can be compared against sample answers and self-reviewed.
-- **Conversation Tool** uses the same bundled Korean female neural voice as the pronunciation cards and alphabet chart. Normal and Slow adjust playback speed. GitHub Actions renders the clips once per curriculum change using [Supertonic-3](https://k2-fsa.github.io/sherpa/onnx/tts/supertonic.html) in Korean with voice F1. For a local build with audio, follow the List spoken prompts and Render Korean voice clips steps in the Pages workflow.
+- **Grammar Trainer** lets you choose one particle or ending, apply it to a base word, and flip to see the result, meaning, and rule. It also includes sentence writing and decoding. Open-ended alternatives can be compared against sample answers and self-reviewed.
+- **Comprehensible Input Resources** links to beginner YouTube videos with visual context.
+- **Conversational Resources** links to dialogues for introductions, ordering and transit.
 
 ## Adding vocabulary
 

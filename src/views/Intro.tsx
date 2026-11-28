@@ -16,6 +16,7 @@ import {
   numeralTypes, particleTypes, pronounTypes, verbTypes,
 } from '../data/intro'
 import type { ExampleFocus, GlossaryExample, IntroTerm, IntroType } from '../data/intro'
+import { Pronunciation } from './Pronunciation'
 import { hangulAlphabet } from '../engine/pronunciation'
 import { Icon, Korean, spokenText, SpokenWord, speakKorean, stopKoreanAudio } from './shared'
 
@@ -46,7 +47,7 @@ const GrammarHelp = createContext<{
 } | null>(null)
 
 /** Teach the system from syllable construction through conversational usage. */
-export function Intro() {
+export function Intro({ openHangul = false }: { openHangul?: boolean }) {
   const [explanation, setExplanation] = useState<GrammarSelection | null>(null)
   const explanationHeading = useRef<HTMLHeadingElement>(null)
   const explanationPanel = useRef<HTMLElement>(null)
@@ -94,10 +95,11 @@ export function Intro() {
       </aside>
 
       <div className="intro-content">
-        <LessonSection id="hangul" title="Hangul + Pronunciation">
+        <LessonSection id="hangul" title="Hangul + Pronunciation" initiallyOpen={openHangul}>
           <LessonTabs sectionId="hangul" tabs={[
             { label: 'Korean Alphabet (Hangul)', content: <HangulAlphabet /> },
             { label: 'Hangul Syllables', content: <HangulSyllables /> },
+            { label: 'Pronunciation practice', content: <Pronunciation /> },
           ]} />
         </LessonSection>
 
@@ -396,7 +398,6 @@ function HangulSyllables() {
         </tr>
       </tbody>
     </table></div>
-    <a className="text-button" href="#pronunciation">Practice pronouncing Hangul <Icon name="arrow" size={15} /></a>
   </>
 }
 

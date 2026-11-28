@@ -23,7 +23,7 @@ export function Pronunciation() {
   const [mode, setMode] = useState<Mode>('vowels')
   return <>
     <div className="section-heading">
-      <div><h1>Pronouncing Hangul</h1>
+      <div><h3>Pronouncing Hangul</h3>
         <p>Guess the sound in your head, then listen and check yourself.</p></div>
       <div className="segmented" aria-label="Pronunciation practice">
         {Object.entries(modes).map(([id, label]) =>

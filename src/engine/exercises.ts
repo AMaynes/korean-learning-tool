@@ -11,6 +11,7 @@
 
 import type { Category, Entry, Transformation, WordList } from '../data/model'
 import type { PracticeMode } from './storage'
+import { particleFeedback, conjugationFeedback } from './grammarFeedback'
 import { attach, conjugate } from './korean'
 import { entryRule } from './registry'
 
@@ -134,10 +135,11 @@ function particleExercises(active: Active, scope: HostCategory): Exercise[] {
       if (rule.id === 'each' && ['나', '너', '저', '우리', '저희', '이것', '그것', '저것', '누구', '무엇'].includes(word.korean)) return []
       const form = attach(word.korean, rule.id)
       if (!form) return []
+      const feedback = particleFeedback(word, rule, form.applied, form.result)
       return [{
         id: `${active.particles.id}:${ruleEntry.id}:${list.id}:${word.id}`,
         target: `${active.particles.id}:${ruleEntry.id}`, prompt: word.korean, cue: rule.english, answer: form.result,
-        explanation: rule.note, transformation: { original: word.korean, originalMeaning: word.english, ...form, meaning: `${word.english} · ${rule.english}` },
+        explanation: feedback.explanation, transformation: { original: word.korean, originalMeaning: word.english, ...form, meaning: feedback.meaning },
       }]
     }))
   })
@@ -152,12 +154,13 @@ function conjugationExercises(active: Active, scope: PredicateCategory): Exercis
     return lists.flatMap(list => list.entries.flatMap(word => {
       const result = conjugate(word, list.category === 'verbs' ? 'verb' : 'adjective', rule.id)
       if (!result) return []
+      const feedback = conjugationFeedback(word, list.category === 'adjectives', rule, result)
       return [{
         id: `${active.conjugations.id}:${ruleEntry.id}:${list.id}:${word.id}`,
         target: `${active.conjugations.id}:${ruleEntry.id}`, prompt: word.korean, cue: rule.english, answer: result,
-        explanation: rule.note, transformation: {
+        explanation: feedback.explanation, transformation: {
           original: word.korean, originalMeaning: word.english, stem: word.korean.slice(0, -1),
-          applied: rule.korean, result, meaning: `${word.english} · ${rule.english}`,
+          applied: rule.korean, result, meaning: feedback.meaning,
         },
       }]
     }))

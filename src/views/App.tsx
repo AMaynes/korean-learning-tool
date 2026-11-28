@@ -15,10 +15,10 @@ import type { Category } from '../data/model'
 import { activeLists, selectableLists as lists } from '../engine/registry'
 import { defaults, loadState, updateState } from '../engine/storage'
 import type { StudyState } from '../engine/storage'
+import { VideoResources } from './VideoResources'
 import { Intro } from './Intro'
 import { Library } from './Library'
 import { Practice } from './Practice'
-import { Pronunciation } from './Pronunciation'
 import { Reading } from './Reading'
 import { Recall } from './Recall'
 import { Settings } from './Settings'
@@ -26,18 +26,19 @@ import { stopKoreanAudio, Icon, Korean } from './shared'
 import type { Save, SelectList, View } from './shared'
 
 const studyNav = [
-  ['pronunciation', 'Pronouncing Hangul', 'letters'],
   ['library', 'Vocabulary Library', 'book'],
   ['recall', 'Vocabulary Recall', 'cards'],
   ['grammar', 'Grammar Trainer', 'grammar'],
   ['reading', 'Reading Trainer', 'book'],
-  ['listening', 'Conversation Tool', 'sound'],
+  ['comprehensible-input', 'Comprehensible Input Resources', 'sound'],
+  ['conversational-resources', 'Conversational Resources', 'book'],
 ] as const
 
 /** Keep static hosting compatible with direct links and default to the recall tool. */
 function currentView(): View {
   const route = window.location.hash.slice(1)
-  if (route === 'intro' || route === 'settings') return route
+  if (route === 'listening') return 'comprehensible-input'
+  if (route === 'intro' || route === 'pronunciation' || route === 'settings') return route
   return studyNav.find(([id]) => id === route)?.[0] ?? 'recall'
 }
 
@@ -107,7 +108,9 @@ export function App() {
     if (!lists.some(list => list.category === category && list.id === id)) return
     void save(previous => ({ ...previous, selected: { ...previous.selected, [category]: id } }))
   }
-  const toolActive = view !== 'intro' && view !== 'settings'
+  const resourcePage = view === 'comprehensible-input' || view === 'conversational-resources' ? view : null
+  const introActive = view === 'intro' || view === 'pronunciation'
+  const toolActive = !introActive && view !== 'settings'
 
   return <>
     <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); heading.current?.focus() }}>Skip to practice</a>
@@ -116,7 +119,7 @@ export function App() {
         <div className="brand"><span className="brand-mark"><Korean>한</Korean></span><div><a href="#recall"><strong>Korean Learning Tool</strong></a><small><Korean>한국어 연습</Korean></small></div></div>
         <nav className="top-nav" aria-label="Site">
           <a href="#recall" aria-current={toolActive ? 'page' : undefined}>Tool</a>
-          <a href="#intro" aria-current={view === 'intro' ? 'page' : undefined}>Intro</a>
+          <a href="#intro" aria-current={introActive ? 'page' : undefined}>Intro</a>
         </nav>
         <a className="button top-settings" href="#settings" aria-current={view === 'settings' ? 'page' : undefined}><Icon name="settings" /><span>Settings</span></a>
       </div>
@@ -133,19 +136,19 @@ export function App() {
       </aside>}
       <main id="main" ref={heading} tabIndex={-1} className="main">
         {notice && <p className="status-message" role="status">{notice}</p>}
-        {!state && view !== 'intro' && view !== 'pronunciation' && view !== 'reading' && <p role="status">Loading your study workspace…</p>}
-        {view === 'intro' && <Intro />}
+        {!resourcePage && !state && view !== 'intro' && view !== 'pronunciation' && view !== 'reading' && <p role="status">Loading your study workspace…</p>}
+        {introActive && <Intro key={view} openHangul={view === 'pronunciation'} />}
         {view === 'reading' && <Reading />}
-        {view === 'pronunciation' && <Pronunciation />}
         {state && view === 'settings' && <Settings state={state} lists={lists} active={active}
           onSelect={onSelect} save={save} invalidate={() => setRevision(value => value + 1)} />}
         {state && view === 'recall' && <Recall key={revision} category={category} setCategory={setCategory} deck={active[category]}
           lists={lists} onSelect={onSelect} save={save} state={state} />}
         {state && view === 'library' && <Library category={category} setCategory={setCategory} active={active[category]}
           lists={lists} onSelect={onSelect} />}
-        {state && (view === 'grammar' || view === 'listening') && <Practice key={view + revision}
-          module={view} active={active} lists={lists} state={state} onSelect={onSelect} save={save} />}
-        <footer className="footer"><span><Korean>한국어 연습</Korean></span><span>{toolActive && view !== 'pronunciation' && view !== 'reading' ? `Active ${categories[category].toLowerCase()} · ${active[category].name}` : 'Korean Learning Tool'}</span></footer>
+        {resourcePage && <VideoResources page={resourcePage} />}
+        {state && view === 'grammar' && <Practice key={view + revision}
+          active={active} lists={lists} state={state} onSelect={onSelect} save={save} />}
+        <footer className="footer"><span><Korean>한국어 연습</Korean></span><span>{toolActive && !resourcePage && view !== 'reading' ? `Active ${categories[category].toLowerCase()} · ${active[category].name}` : 'Korean Learning Tool'}</span></footer>
       </main>
     </div>
   </>

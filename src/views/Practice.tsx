@@ -1,5 +1,5 @@
 /**
- * Overview & Purpose: Run grammar, dictation, and conversation exercises.
+ * Overview & Purpose: Run grammar and sentence exercises.
  *
  * Architectural Relationships: Uses active-deck generation, answer validation, and mode scores.
  *
@@ -9,64 +9,58 @@
  */
 
 
-import { useEffect, useMemo, useState } from 'react'
-import { practiceFamilies } from '../data/grammar'
+import { useMemo, useState } from 'react'
+import { conjugationRules, particleRules, practiceFamilies } from '../data/grammar'
 import type { Category, WordList } from '../data/model'
 import { generate, matchesAnswer, matchesEnglishAnswer, shuffle, toEnglishPractice, toEnglishTargetPrefix } from '../engine/exercises'
 import type { Exercise, RecallDirection } from '../engine/exercises'
 import { addScore } from '../engine/storage'
-import type { PracticeMode, StudyState } from '../engine/storage'
-import { ActiveConfig, AnswerForm, DirectionSwitch, Empty, Icon, Korean, spokenText, speakKorean, stopKoreanAudio, StandalonePronunciationNote, Transform } from './shared'
+import type { StudyState } from '../engine/storage'
+import { ActiveConfig, AnswerForm, DirectionSwitch, Empty, Icon, Korean, spokenText, StandalonePronunciationNote, Transform } from './shared'
 import type { Save, SelectList } from './shared'
 
 const grammarModes = ['particles', 'conjugations', 'writing', 'decoding'] as const
-const listeningModes = ['dictation', 'conversation'] as const
-const labels: Record<PracticeMode, string> = {
+type GrammarMode = typeof grammarModes[number]
+const labels: Record<GrammarMode, string> = {
   particles: 'Particle Practice', conjugations: 'Conjugation Practice',
-  decoding: 'Sentence Decoding', writing: 'Sentence Writing', dictation: 'Listening Dictation', conversation: 'Guided Conversation',
+  decoding: 'Sentence Decoding', writing: 'Sentence Writing',
 }
 
-const forwardLabels: Partial<Record<PracticeMode, string>> = {
-  particles: 'Apply the particle', conjugations: 'Apply the ending',
-  dictation: 'Transcribe Korean', conversation: 'Reply in Korean',
-}
-
-const modeCategories: Record<PracticeMode, Category[]> = {
+const modeCategories: Record<GrammarMode, Category[]> = {
   particles: ['nouns', 'pronouns', 'particles'],
   conjugations: ['verbs', 'adjectives', 'conjugations'],
   decoding: ['nouns', 'pronouns', 'verbs', 'adjectives', 'particles', 'conjugations'],
   writing: ['nouns', 'pronouns', 'verbs', 'adjectives', 'particles', 'conjugations'],
-  dictation: ['nouns', 'pronouns', 'verbs', 'adjectives', 'particles', 'conjugations', 'sentences'],
-  conversation: ['nouns', 'pronouns', 'verbs', 'adjectives', 'particles', 'conjugations'],
 }
 
 type Scope = 'both' | 'nouns' | 'pronouns' | 'verbs' | 'adjectives'
 
 /** Provide exercise modes and their vocabulary and rule filters. */
-export function Practice({ module, active, lists, state, onSelect, save }: {
-  module: 'grammar' | 'listening'; active: Record<Category, WordList>; lists: WordList[];
+export function Practice({ active, lists, state, onSelect, save }: {
+  active: Record<Category, WordList>; lists: WordList[];
   state: StudyState; onSelect: SelectList; save: Save
 }) {
-  const modes: readonly PracticeMode[] = module === 'grammar' ? grammarModes : listeningModes
-  const [mode, setMode] = useState<PracticeMode>(modes[0])
+  const [mode, setMode] = useState<GrammarMode>(grammarModes[0])
   const [scope, setScope] = useState<Scope>('both')
   const [revision, setRevision] = useState(0)
   const [direction, setDirection] = useState<RecallDirection>('en-to-ko')
-  const reading = mode !== 'decoding' && direction === 'ko-to-en'
+  const reading = mode === 'writing' && direction === 'ko-to-en'
   const grammarMode = mode === 'particles' || mode === 'conjugations' ? mode : null
   const ruleList = grammarMode ? active[grammarMode] : undefined
-  const focus = grammarMode ? state.grammarFocus?.[grammarMode] ?? '' : ''
-  const focusedRule = ruleList?.entries.find(entry => entry.id === focus)
   const families = grammarMode ? practiceFamilies[grammarMode] : undefined
+  const catalog = grammarMode === 'particles' ? particleRules : conjugationRules
+  const savedFocus = grammarMode ? state.grammarFocus?.[grammarMode] ?? '' : ''
+  const focus = Object.hasOwn(catalog, savedFocus) ? savedFocus : (families && Object.hasOwn(families, savedFocus) ? families[savedFocus][0] : ruleList?.entries[0]?.id)
+  const focusedRule = focus ? catalog[focus] : undefined
   const exercises = useMemo(() => {
     let vocabulary = active
-    if (grammarMode && families && focus && ruleList) {
-      const ruleIds = Object.hasOwn(families, focus) ? families[focus] : [focus]
-      vocabulary = { ...active, [grammarMode]: { ...ruleList, entries: ruleList.entries.filter(rule => ruleIds.includes(rule.id)) } }
+    if (grammarMode && focus && ruleList) {
+      const source = ruleList.entries.some(entry => entry.id === focus) ? ruleList : lists.find(list => list.id === grammarMode + '-all')!
+      vocabulary = { ...active, [grammarMode]: { ...source, entries: source.entries.filter(entry => entry.id === focus) } }
     }
     const generated = generate(mode, vocabulary, scope)
     return reading ? generated.map(exercise => toEnglishPractice(mode, exercise)) : generated
-  }, [mode, active, scope, focus, ruleList, families, reading, grammarMode])
+  }, [mode, active, scope, focus, ruleList, lists, reading, grammarMode])
   const scopeKey = modeCategories[mode].map(category => active[category].id).join(':')
   const exerciseKey = exercises.map(exercise => exercise.id).join(',')
   const targets = new Set(exercises.map(exercise => exercise.target))
@@ -77,10 +71,10 @@ export function Practice({ module, active, lists, state, onSelect, save }: {
   const filters = mode === 'particles' ? ['nouns', 'pronouns'] as const : ['verbs', 'adjectives'] as const
 
   return <>
-    <div className="section-heading"><div><h1>{module === 'grammar' ? 'Grammar Trainer' : 'Conversation Tool'}</h1>
-      <p>{module === 'grammar' ? 'Practice individual rules, then use them to build complete sentences.' : 'Hear Korean, transcribe what you hear, and practice replying.'}</p></div></div>
-    <div className="segmented mode-tabs" aria-label={module === 'grammar' ? 'Grammar exercise' : 'Listening exercise'}>
-      {modes.map(value => <button key={value} aria-pressed={mode === value} onClick={() => {
+    <div className="section-heading"><div><h1>Grammar Trainer</h1>
+      <p>Practice individual rules, then use them to build complete sentences.</p></div></div>
+    <div className="segmented mode-tabs" aria-label="Grammar exercise">
+      {grammarModes.map(value => <button key={value} aria-pressed={mode === value} onClick={() => {
         setMode(value); setScope('both')
       }}>{labels[value]}</button>)}
     </div>
@@ -97,20 +91,16 @@ export function Practice({ module, active, lists, state, onSelect, save }: {
               const value = event.target.value
               void save(previous => ({ ...previous, grammarFocus: { ...previous.grammarFocus, [grammarMode]: value } }))
             }}>
-            <option value="">All active rules</option>
-            <optgroup label="Practice a type">{Object.keys(families).filter(family => family === focus || ruleList.entries.some(rule => families[family].includes(rule.id))).map(family =>
-              <option key={family} value={family}>{family}</option>)}</optgroup>
-            <optgroup label="Practice one form">{ruleList.entries.map(rule =>
-              <option key={rule.id} value={rule.id}>{rule.english} · {rule.korean}</option>)}</optgroup>
-            {focus && !Object.hasOwn(families, focus) && !ruleList.entries.some(rule => rule.id === focus) &&
-              <option value={focus} disabled>Selected form outside active list</option>}
+            {Object.entries(families).map(([name, ids]) => <optgroup key={name} label={name}>
+              {ids.filter(id => Object.values(families).find(group => group.includes(id)) === ids).map(id =>
+                <option key={id} value={id}>{catalog[id].english} · {catalog[id].korean}</option>)}
+            </optgroup>)}
           </select>
         </label>}
-        {focusedRule && <Korean>{focusedRule.korean}</Korean>}
-        {mode !== 'decoding' && <DirectionSwitch direction={direction} onChange={setDirection} forwardLabel={forwardLabels[mode]} />}
+        {mode === 'writing' && <DirectionSwitch direction={direction} onChange={setDirection} />}
         {exercises.length ? <PracticeSession
           key={`${mode}:${direction}:${scopeKey}:${scope}:${focus}:${revision}:${exerciseKey}`}
-          mode={mode} reading={reading} exercises={exercises} save={save}
+          pattern={focusedRule?.korean} mode={mode} reading={reading} exercises={exercises} save={save}
         /> : <Empty title="No compatible exercises">
           <p>{ruleList ? 'This focus has no matches for the active lists and word category. Change your focus or expand Active vocabulary to choose another list.' :
             'Choose compatible active lists. Generated sentences use the Present Polite ending and words that fit a sentence frame.'}</p>
@@ -151,8 +141,9 @@ export function Practice({ module, active, lists, state, onSelect, save }: {
 }
 
 /** Freeze one shuffled exercise queue until the learning scope changes. */
-function PracticeSession({ mode, reading, exercises, save }: {
-  mode: PracticeMode; reading: boolean; exercises: Exercise[]; save: Save
+function PracticeSession({ pattern, mode, reading, exercises, save }: {
+  pattern?: string
+  mode: GrammarMode; reading: boolean; exercises: Exercise[]; save: Save
 }) {
   const [order, setOrder] = useState(() => shuffle(exercises.map(exercise => exercise.id)))
   const [position, setPosition] = useState(0)
@@ -169,10 +160,51 @@ function PracticeSession({ mode, reading, exercises, save }: {
     setPosition(0)
   }
 
+  if ((mode === 'particles' || mode === 'conjugations') && pattern && exercise.transformation) {
+    return <RuleCard key={round + ':' + exercise.id} mode={mode} pattern={pattern} exercise={exercise}
+      number={position + 1} total={order.length} advance={advance} save={save} />
+  }
   if (mode === 'decoding') return <DecodingCard key={round + ':' + exercise.id + ':' + position} exercise={exercise}
     number={position + 1} total={order.length} advance={advance} save={save} />
   return <ExerciseCard key={round + ':' + exercise.id + ':' + position} mode={mode} reading={reading} exercise={exercise}
     number={position + 1} total={order.length} save={save} advance={advance} />
+}
+
+/** Keep the worked form out of sight until the learner flips this card. */
+function RuleCard({ mode, pattern, exercise, number, total, advance, save }: {
+  mode: 'particles' | 'conjugations'; pattern: string; exercise: Exercise; number: number; total: number;
+  advance: () => void; save: Save
+}) {
+  const [flipped, setFlipped] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const form = exercise.transformation!
+  async function rate(correct: boolean) {
+    setBusy(true)
+    if (await save(previous => addScore(previous, mode, exercise.target, correct))) advance()
+    setBusy(false)
+  }
+  return <article className="panel exercise-panel">
+    <div className="card-meta"><span>{labels[mode]}</span><span>Card {number} of {total}</span></div>
+    <div className="exercise-prompt">
+      <span className="eyebrow">{exercise.cue}</span>
+      <h2><Korean>{flipped ? form.result : form.original}</Korean></h2>
+      <p><em>{flipped ? form.meaning : form.originalMeaning}</em></p>
+      {flipped ? <>
+        <p><Korean>{form.original}</Korean> → <Korean>{form.result}</Korean></p>
+        <p>{spokenText(exercise.explanation)}</p>
+      </> : <p>Apply the {mode === 'particles' ? 'particle' : 'ending'} <Korean>{pattern}</Korean>.</p>}
+    </div>
+    <div className="card-actions">
+      <button className="button" disabled={busy} onClick={() => setFlipped(!flipped)}>{flipped ? 'Show front' : 'Flip card'}</button>
+      <div className="button-row">
+        {flipped && <>
+          <button className="button quiet" disabled={busy} onClick={() => void rate(false)}>Missed it</button>
+          <button className="button" disabled={busy} onClick={() => void rate(true)}>Got it</button>
+        </>}
+        <button className="button quiet" disabled={busy} onClick={advance}>Next</button>
+      </div>
+    </div>
+  </article>
 }
 
 function DecodingCard({ exercise, number, total, advance, save }: {
@@ -216,22 +248,16 @@ type Result = 'correct' | 'different' | 'incorrect' | 'revealed'
 
 /** Display a single attempt, with exact grading for constrained prompts and review for open writing. */
 function ExerciseCard({ mode, reading, exercise, number, total, save, advance }: {
-  mode: PracticeMode; reading: boolean; exercise: Exercise; number: number; total: number;
+  mode: GrammarMode; reading: boolean; exercise: Exercise; number: number; total: number;
   save: Save; advance: () => void
 }) {
   const [input, setInput] = useState('')
   const [result, setResult] = useState<Result>()
   const [busy, setBusy] = useState(false)
-  const [showTranslation, setShowTranslation] = useState(false)
   const [manualReview, setManualReview] = useState(false)
-  const dictation = mode === 'dictation'
-  const conversation = mode === 'conversation'
-  const audio = dictation || conversation
-  const sentenceWriting = mode === 'writing' || conversation
-  const examples = conversation && !reading ? exercise.responses ?? [exercise.answer] : [exercise.answer, ...exercise.alternatives ?? []]
-  const prompt = dictation
-    ? reading ? 'Listen and give the English meaning' : 'Listen and type what you hear'
-    : (reading || conversation || exercise.transformation) ? <Korean>{exercise.prompt}</Korean> : exercise.prompt
+  const sentenceWriting = mode === 'writing'
+  const examples = [exercise.answer, ...exercise.alternatives ?? []]
+  const prompt = (reading || exercise.transformation) ? <Korean>{exercise.prompt}</Korean> : exercise.prompt
 
   /** Score one attempt, deferring non-matching open-ended answers to learner review. */
   async function grade(answer: string, reveal = false) {
@@ -265,28 +291,21 @@ function ExerciseCard({ mode, reading, exercise, number, total, save, advance }:
         <StandalonePronunciationNote word={exercise.prompt} />
         <p>{exercise.transformation.originalMeaning}</p>
       </>}
-      {dictation && <p>Use Slow to hear each part, then replay at normal speed.</p>}
       {mode === 'writing' && !reading && <p>Use a polite ending. You can leave out an obvious subject.</p>}
-      {audio && exercise.audio && <AudioControls key={exercise.audio} phrase={exercise.audio} />}
-      {conversation && !reading && <button className="text-button" onClick={() => setShowTranslation(value => !value)}>{showTranslation ? 'Hide English' : 'Show English'}</button>}
-      {conversation && !reading && showTranslation && <p>{exercise.translation}</p>}
-      {conversation && !reading && <p>Reply with a short polite sentence. You can say your answer aloud before comparing it.</p>}
     </div>
     <AnswerForm value={input} onChange={setInput} submit={() => void grade(input)} multiline={sentenceWriting}
-      language={reading ? 'en' : 'ko'} label={reading ? 'English meaning' : conversation ? 'Your response' : dictation ? 'Your transcription' : 'Your answer'} disabled={busy || !!result} />
+      language={reading ? 'en' : 'ko'} label={reading ? 'English meaning' : 'Your answer'} disabled={busy || !!result} />
     <div className="feedback" aria-live="polite">
       {result && <>
         <p className={result === 'correct' ? 'success' : 'retry'}>{result === 'correct' && <Icon name="check" />}{feedbackText[result]}</p>
         {reading && <>
           <div className="model-answer"><small>English meaning</small><strong>{exercise.answer}</strong></div>
-          {dictation && <p>Transcript <Korean>{exercise.prompt}</Korean></p>}
         </>}
         {exercise.transformation && <Transform example={exercise.transformation} />}
         {!reading && !exercise.transformation && <>
-          <div className="model-answer"><small>{conversation ? 'Suggested responses' : 'Example answer'}</small>
-            {[...new Set(examples)].slice(0, conversation ? 3 : 2).map(answer => <strong key={answer}><Korean>{answer}</Korean></strong>)}
+          <div className="model-answer"><small>Example answer</small>
+            {[...new Set(examples)].slice(0, 2).map(answer => <strong key={answer}><Korean>{answer}</Korean></strong>)}
           </div>
-          {dictation && <p>{exercise.translation ?? exercise.prompt}</p>}
         </>}
         <p className="inline-note">{spokenText(exercise.explanation ?? '')}</p>
       </>}
@@ -297,37 +316,9 @@ function ExerciseCard({ mode, reading, exercise, number, total, save, advance }:
     </div>}
     <div className="card-actions">
       <button className="button quiet" disabled={busy || !!result} onClick={() => void grade('', true)}>
-        {reading ? 'Reveal meaning' : dictation ? 'Reveal transcript' : conversation ? 'Show responses' : 'Reveal answer'}
+        {reading ? 'Reveal meaning' : 'Reveal answer'}
       </button>
       <button className="button" disabled={busy} onClick={advance}>{result ? 'Next' : 'Skip'} <Icon name="arrow" /></button>
     </div>
   </article>
-}
-
-/** Speak only with an installed Korean voice, with a visible transcript fallback when unavailable. */
-function AudioControls({ phrase }: { phrase: string }) {
-  const [rate, setRate] = useState(1)
-  const [playing, setPlaying] = useState(false)
-  const [audioError, setAudioError] = useState('')
-  useEffect(() => stopKoreanAudio, [])
-
-  function speak() {
-    setPlaying(true)
-    setAudioError('')
-    speakKorean(phrase, rate, () => setPlaying(false), () => {
-      setPlaying(false)
-      setAudioError('Playback failed. Try again or use the transcript.')
-    }, { onCancel: () => setPlaying(false) })
-  }
-
-  return <div className="audio-controls">
-    <div className="button-row">
-      <button className="button primary" onClick={speak}><Icon name="sound" /> {playing ? 'Replay audio' : 'Play audio'}</button>
-      <div className="segmented" aria-label="Playback speed">
-        <button aria-pressed={rate === 1} onClick={() => setRate(1)}>Normal</button>
-        <button aria-pressed={rate < 1} onClick={() => setRate(.85)}>Slow</button>
-      </div>
-    </div>
-    {audioError && <p className="inline-note" role="status">{audioError}</p>}
-  </div>
 }

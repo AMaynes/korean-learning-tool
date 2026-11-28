@@ -16,14 +16,14 @@ try {
   for (const list of selectableLists) {
     for (const entry of list.entries) prompts.add(recallCard(list.category, entry, 'ko-to-en').prompt)
   }
-  // Subject choice and particle availability can change an utterance even when the same words are active.
+  const practiceForms = []
+  for (const mode of ['particles', 'conjugations']) {
+    for (const exercise of generate(mode, active)) practiceForms.push(exercise.answer)
+  }
+  // Sentence cards pronounce words separately, including inflected subjects.
   for (const pronouns of selectableLists.filter(list => list.category === 'pronouns')) {
     for (const particles of selectableLists.filter(list => list.category === 'particles')) {
-      for (const mode of ['dictation', 'conversation']) {
-        for (const exercise of generate(mode, { ...active, pronouns, particles })) {
-          if (exercise.audio) prompts.add(exercise.audio)
-        }
-      }
+      for (const exercise of generate('writing', { ...active, pronouns, particles })) practiceForms.push(exercise.answer)
     }
   }
   // Inline words use the same voice as complete prompts. Include text from
@@ -35,7 +35,7 @@ try {
   const { spokenForm } = await server.ssrLoadModule('/src/engine/koreanAudio.ts')
   const rules = [...Object.values(particleRules), ...Object.values(conjugationRules)]
   const text = [
-    ...prompts, renderToStaticMarkup(createElement(Intro)).replace(/<[^>]+>/gu, ' '),
+    ...prompts, ...practiceForms, renderToStaticMarkup(createElement(Intro)).replace(/<[^>]+>/gu, ' '),
     JSON.stringify([selectableLists, introGlossary, rules, rules.map(moreExamples)]),
     '한 한국어 연습 어절',
   ]

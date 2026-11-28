@@ -108,6 +108,29 @@ describe('vocabulary registry', () => {
     expect(full.entries.filter(entry => entry.korean === '차').map(entry => entry.english).sort()).toEqual(['Tea', 'car'])
   })
 
+  it('explains the applied form and translates the complete answer on rule cards', () => {
+    const all = activeLists({ nouns: 'nouns-all', verbs: 'verbs-all', adjectives: 'adjectives-all',
+      particles: 'particles-all', pronouns: 'pronouns-all', conjugations: 'conjugations-all' })
+    const particles = generate('particles', all)
+    const endings = generate('conjugations', all)
+    const expected = [
+      [particles, '집은', 'as for the house', 'final consonant ㅂ'],
+      [particles, '친구는', 'as for the friend', 'a vowel'],
+      [particles, '제가', 'I (subject)', 'contracts'],
+      [endings, '걸었어요', 'I walked', 'ㄷ changes to ㄹ'],
+      [endings, '추웠어요', 'it was cold', 'Irregular ㅂ'],
+    ] as const
+    for (const [deck, answer, meaning, reason] of expected) {
+      const card = deck.find(item => item.answer === answer)
+      expect(card?.transformation?.meaning, answer).toBe(meaning)
+      expect(card?.explanation, answer).toContain(reason)
+    }
+    for (const card of [...particles, ...endings]) {
+      expect(card.transformation?.meaning, card.answer).toBeTruthy()
+      expect(card.transformation?.meaning, card.answer).not.toMatch(/undefined| · /u)
+    }
+  })
+
   it('provides a worked grammar example for every bundled pattern', () => {
     const grammarLists = builtInLists.filter(list => list.category === 'particles' || list.category === 'conjugations')
     for (const list of grammarLists) {

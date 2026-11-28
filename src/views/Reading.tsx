@@ -11,7 +11,7 @@ export function Reading() {
   const [sentences, setSentences] = useState<string[]>([])
   return <>
     <div className="section-heading"><div><h1>Reading Trainer</h1>
-      <p>Tap a word to hear it. Add any meanings you know, then submit to compare.</p></div></div>
+      <p>Tap a word to hear it or its eye icon to see the meaning. Submit to compare your guesses.</p></div></div>
     {sentences.length ? <ReadingSheet sentences={sentences} edit={() => setSentences([])} /> :
       <form className="panel exercise-panel answer-form" onSubmit={event => {
         event.preventDefault()
@@ -70,6 +70,10 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
     setStart(performance.now())
   }
   const [meanings, setMeanings] = useState<Record<string, string>>({})
+  const [wordVisibility, setWordVisibility] = useState<Record<string, boolean>>({})
+  const [lookupErrors, setLookupErrors] = useState<Set<string>>(new Set())
+  const translations = useRef(new Map<string, Promise<string>>())
+  const onlineRequest = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -86,6 +90,7 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
     return () => { active = false }
   }, [submitted, sentences])
   useEffect(() => () => {
+    onlineRequest.current?.abort()
     request.current?.abort()
     stopKoreanAudio()
   }, [])
@@ -97,10 +102,37 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
       { fallback: true, clip: readingAudioPrompts.has(clip) ? clip : null })
   }
 
+  /** Peeking and submitting share one online request per distinct word or sentence. */
+  function lookup(text: string) {
+    const cached = translations.current.get(text)
+    if (cached) return cached
+    onlineRequest.current ??= new AbortController()
+    const { signal } = onlineRequest.current
+    const result = translateReading(text, signal).then(value => {
+      if (!signal.aborted) setMeanings(old => ({ ...old, [text]: value }))
+      return value
+    }).catch(error => {
+      translations.current.delete(text)
+      throw error
+    })
+    translations.current.set(text, result)
+    return result
+  }
+
+  function toggleMeaning(key: string, word: string, visible: boolean, meaning?: string) {
+    setWordVisibility(old => ({ ...old, [key]: !visible }))
+    if (visible || meaning !== undefined) return
+    setLookupErrors(old => { const next = new Set(old); next.delete(word); return next })
+    void lookup(word).catch(() => {
+      if (!onlineRequest.current?.signal.aborted) setLookupErrors(old => new Set(old).add(word))
+    })
+  }
+
   async function submit(onDevice = false) {
     if (request.current) return
     const controller = new AbortController()
     request.current = controller
+    if (!submitted) setWordVisibility({})
     setSubmitted(true)
     setBusy(true)
     setFailed(false)
@@ -111,8 +143,8 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
       device = onDevice ? await openDeviceTranslator(controller.signal) : undefined
       for (const text of pending) {
         if (Object.hasOwn(meanings, text)) continue
-        const value = device ? await device.translate(text, { signal: controller.signal })
-          : await translateReading(text, controller.signal)
+        if (!device) { await lookup(text); continue }
+        const value = await device.translate(text, { signal: controller.signal })
         if (controller.signal.aborted) return
         if (!value.trim()) throw new Error('Translation unavailable')
         setMeanings(old => ({ ...old, [text]: value }))
@@ -162,30 +194,42 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
         </details>
       </>}
     </section>
-    {sentences.map((sentence, i) => {
+    <div className="reading-passage">{sentences.map((sentence, i) => {
       const reviewed = reviewedSentence(sentence)
       const translation = reviewed?.english ?? meanings[sentence]
-      return <section className="panel exercise-panel" key={i} aria-label={'Sentence ' + (i + 1)}>
-      <div className="reading-line">{words[i].map(({ word, position }, j) => <div className="reading-word" key={j}>
-        <button type="button" className="text-button" disabled={marking && position === null}
-          data-endpoint={position !== null && position === lastWord || undefined}
-          onClick={() => {
-            if (marking && position !== null) { setLastWord(position); setMarking(false) }
-            else play(word)
-          }}><strong lang="ko">{word}</strong></button>
-        <input aria-label={word + ' meaning'} placeholder="Your guess" />
-        {submitted && readingToken(word) && <>
-          <small className="reading-gloss">{reviewed?.glosses[j] ?? meanings[word] ?? (failed ? 'Translation unavailable' : '')}</small>
-          <WordFormation word={word} reviewed={Boolean(reviewed)} inferred={analysis.get(sentence)?.[j]} />
-        </>}
-      </div>)}
+      return <section className="reading-sentence" key={i} aria-label={'Sentence ' + (i + 1)}>
+      <div className="reading-line">{words[i].map(({ word, position }, j) => {
+        const key = i + '-' + j
+        const visible = wordVisibility[key] ?? submitted
+        const gloss = reviewed?.glosses[j] ?? meanings[word]
+        const toggleLabel = (visible ? 'Hide meaning of ' : 'Show meaning of ') + word
+        return <div className="reading-word" key={key}>
+          <div className="reading-word-tools">
+          <button type="button" className="text-button" disabled={marking && position === null}
+            data-endpoint={position !== null && position === lastWord || undefined}
+            onClick={() => {
+              if (marking && position !== null) { setLastWord(position); setMarking(false) }
+              else play(word)
+            }}><strong lang="ko">{word}</strong></button>
+          {readingToken(word) && <button className="reading-peek" type="button" aria-label={toggleLabel} title={toggleLabel}
+            aria-expanded={visible} onClick={() => toggleMeaning(key, word, visible, gloss)}>
+            <Icon name={visible ? 'eyeOff' : 'eye'} size={15} />
+          </button>}
+          </div>
+          <input aria-label={word + ' meaning'} placeholder="Your guess" />
+          {visible && readingToken(word) && <small className="reading-gloss" aria-live="polite">
+            {gloss ?? (lookupErrors.has(word) || (failed && !busy) ? 'Translation unavailable' : 'Translating…')}
+          </small>}
+          {submitted && readingToken(word) && <WordFormation word={word} reviewed={Boolean(reviewed)} inferred={analysis.get(sentence)?.[j]} />}
+        </div>
+      })}
         <button className="button quiet" type="button" aria-label={'Hear sentence ' + (i + 1)} onClick={() => play(sentence)}><Icon name="sound" /></button>
       </div>
       <label className="field reading-sentence-guess">Your sentence translation
         <input lang="en" placeholder="What does the whole sentence mean in English?" />
       </label>
       {submitted && translation && <p className="reading-translation"><strong>{reviewed ? 'Translation' : 'Machine translation'}</strong> <em>{translation}</em></p>}
-    </section>})}
+    </section>})}</div>
     {soundError && <p role="status">Audio couldn’t play. Tap the word or speaker to retry.</p>}
     {failed && <p role="status">Translation was interrupted. Retry to finish the passage.</p>}
     {failed && deviceAvailable && <button type="button" className="button" disabled={busy}

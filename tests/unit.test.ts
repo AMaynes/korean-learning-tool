@@ -32,7 +32,7 @@ describe('vocabulary registry', () => {
     }
     const outdoors = libraryGroups(activeLists({ topics: 'topics-forecast' }).topics)
     const wordsIn = (name: string) => outdoors.find(group => group.name === name)?.entries.map(entry => entry.korean)
-    expect(wordsIn('Parks & nature')).toEqual(['공원', '나무', '오리'])
+    expect(wordsIn('Parks & nature')).toEqual(['공원', '산', '들판', '나무', '풀', '꽃', '오리', '하늘'])
     expect(wordsIn('Verbs')).toEqual([
       '앉다', '앉아요', '일어나다', '일어나요', '걷다', '걸어요', '달리다', '달려요',
       '읽다', '읽어요', '쓰다', '써요', '쉬어요', '보다', '봐요',
@@ -42,6 +42,19 @@ describe('vocabulary registry', () => {
     const homonyms = full.flatMap(group => group.entries.filter(entry => entry.korean === '차')
       .map(entry => [entry.english.toLowerCase(), group.name]))
     expect(homonyms).toEqual([['car', 'Transit & travel documents'], ['tea', 'Drinks']])
+  })
+
+  it('shares everyday nouns across relevant maps with one full-deck card per meaning', () => {
+    const requested = '탁자 의자 꽃 차 아침_식사 점심 저녁_식사 컴퓨터 휴대폰 도로 인도 신호등 나무 산 들판 풀 흙 돌 모래 하늘 색'
+      .split(' ').map(word => word.replace('_', ' '))
+    const decks = builtInLists.filter(list => list.category === 'topics')
+    const full = activeLists({ topics: 'topics-all' }).topics
+    for (const word of requested) {
+      const matches = (entry: { korean: string; english: string }) =>
+        entry.korean === word && (word !== '차' || entry.english.toLowerCase() === 'tea')
+      expect(decks.filter(deck => deck.entries.some(matches)).length, word).toBeGreaterThanOrEqual(2)
+      expect(full.entries.filter(matches), word).toHaveLength(1)
+    }
   })
 
   it('loads distinct numbered lists and preserves explicit independent selections', () => {

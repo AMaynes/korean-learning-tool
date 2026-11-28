@@ -14,6 +14,7 @@ const scenes = {
     ["입어요", "I put on clothes", "You get dressed at the closet."],
     ["코트", "coat", "You take your coat off its hook."],
     ["매일", "every day", "Think how often you do this routine."],
+    ["아침 식사", "breakfast", "Set out your first meal of the day."],
   ] },
   "house-tour": { name: "Walking through the house", stops: [
     ["집", "home / house", "Picture the whole place from the street."],
@@ -24,6 +25,9 @@ const scenes = {
     ["부엌", "kitchen", "Walk over to the sink and stove."],
     ["화장실", "bathroom / restroom", "Turn back for your toothbrush."],
     ["문", "door", "Close the front door behind you."],
+    ["탁자", "table", "Leave your keys on the table."],
+    ["의자", "chair", "Pull the chair up to the table."],
+    ["꽃", "flower / flowers", "Look at the flowers in the vase."],
   ] },
   "forecast": { name: "Checking the weather", stops: [
     ["날씨", "weather", "Open the forecast on your phone."],
@@ -33,6 +37,7 @@ const scenes = {
     ["눈이 와요", "it’s snowing", "Flakes collect on the windowsill."],
     ["비 올 거예요", "it will rain", "The forecast shows rain later."],
     ["우산", "umbrella", "Grab something to keep the rain off."],
+    ["하늘", "sky", "Look up before checking the forecast."],
   ] },
   "outside": { name: "Stepping outside", stops: [
     ["오늘", "today", "Check the date as you leave."],
@@ -41,6 +46,9 @@ const scenes = {
     ["더워요", "it’s hot", "Picture stepping out into summer heat instead."],
     ["따뜻해요", "it’s warm", "Step into a patch of sun."],
     ["시원해요", "it’s pleasantly cool", "Feel the breeze in the shade."],
+    ["도로", "road", "Watch the cars on the road."],
+    ["인도", "sidewalk", "Follow the sidewalk to the corner."],
+    ["신호등", "traffic light / stoplight", "Wait for the light to change."],
   ] },
   "commute": { name: "Car to campus bus", stops: [
     ["차", "car", "Find your car outside the house."],
@@ -52,6 +60,9 @@ const scenes = {
     ["가요", "I go", "Say what you do when you head there."],
     ["가다", "to go", "Recall the dictionary form of that action."],
     ["학교", "school", "Step onto campus and name the place."],
+    ["도로", "road", "Turn onto the road to the parking lot."],
+    ["인도", "sidewalk", "Take the sidewalk to the bus stop."],
+    ["신호등", "traffic light / stoplight", "Check the light before crossing."],
   ] },
   "class": { name: "Sitting down for class", stops: [
     ["앉아요", "I sit / I sit down", "Take your seat."],
@@ -61,6 +72,8 @@ const scenes = {
     ["공부해요", "I study", "Review the lesson after class."],
     ["공부하다", "to study", "Name that activity in dictionary form."],
     ["해요", "I do", "Use the short verb for doing a task."],
+    ["의자", "chair", "Pull out your chair for class."],
+    ["컴퓨터", "computer", "Open your computer for the lecture."],
   ] },
   "park-break": { name: "A break by the campus pond", stops: [
     ["공원", "park", "Leave class for the green space."],
@@ -76,6 +89,13 @@ const scenes = {
     ["써요", "I write", "Write a note in the margin."],
     ["일어나요", "I get up", "Stand up from the bench."],
     ["달려요", "I run", "Run along the path back to class."],
+    ["꽃", "flower / flowers", "Look for flowers near the pond."],
+    ["풀", "grass", "Stretch out on the grass under the tree."],
+    ["산", "mountain", "Spot the mountain beyond the park."],
+    ["들판", "field / open countryside", "Look across the open field."],
+    ["흙", "dirt / soil", "Brush the soil off your hands."],
+    ["돌", "stone", "Pick up a smooth stone."],
+    ["모래", "sand", "Trace a line in the sand at the edge of the pond."],
   ] },
   "campus-meal": { name: "Getting lunch", stops: [
     ["배고파요", "I’m hungry", "Your stomach growls between classes."],
@@ -85,6 +105,9 @@ const scenes = {
     ["먹다", "to eat", "Name the action in dictionary form."],
     ["마셔요", "I drink", "Take a sip."],
     ["마시다", "to drink", "Recall the dictionary form of taking a drink."],
+    ["아침 식사", "breakfast", "Look for breakfast on the dining hall menu."],
+    ["점심", "lunch", "Choose your midday meal."],
+    ["저녁 식사", "dinner", "Check what they serve in the evening."],
   ] },
   "menu": { name: "Looking over the menu", stops: [
     ["메뉴", "menu", "Pick up the list of dishes."],
@@ -108,6 +131,8 @@ const scenes = {
     ["어려워요", "it’s difficult", "You hit a tough part of your work."],
     ["쉬워요", "it’s easy", "The next task feels straightforward."],
     ["다음 주", "next week", "Look ahead to the next meeting."],
+    ["탁자", "table", "Lay your notes out on the shared table."],
+    ["휴대폰", "mobile phone", "Check the meeting time on your phone."],
   ] },
   "gym": { name: "From the bus to the gym", stops: [
     ["차", "car", "Take the bus back to the lot and find your ride."],
@@ -127,6 +152,8 @@ const scenes = {
     ["휴대폰", "mobile phone", "Catch yourself scrolling in bed."],
     ["자요", "I sleep / go to bed", "Put the phone down at last."],
     ["자다", "to sleep", "Recall the dictionary form of sleeping."],
+    ["저녁 식사", "dinner", "Set a place for your evening meal."],
+    ["컴퓨터", "computer", "Turn on your computer to play a game."],
   ] },
   "minecraft-title": { stage: "Menu Pages", name: "Homepage · title screen", stops: [
     ["타이틀 화면", "title screen / main menu", "Start at the screen with the Minecraft logo."],
@@ -170,6 +197,12 @@ const scenes = {
     ["음식", "food", "Pack something to eat before exploring."],
     ["적", "enemy", "Notice something hostile approaching at dusk."],
     ["검", "sword", "Switch to the blade in your hotbar."],
+    ["풀", "grass", "Clear the grass from your building site."],
+    ["모래", "sand", "Collect sand by the river."],
+    ["꽃", "flower / flowers", "Pick flowers for dye."],
+    ["산", "mountain", "Climb the mountain to scout a base."],
+    ["들판", "field / open countryside", "Cross the open field before dark."],
+    ["하늘", "sky", "Look up to see how much daylight is left."],
   ] },
   "minecraft-build": { stage: "Early Game", name: "First shelter", stops: [
     ["집", "home / house", "Pick a spot to build the house you’ll come home to."],
@@ -242,6 +275,7 @@ const scenes = {
     ["월요일", "Monday", "Look at the start of the school week."],
     ["금요일", "Friday", "Find the final weekday."],
     ["주말", "weekend", "Look at Saturday and Sunday together."],
+    ["점심", "lunch", "Find a gap for lunch between classes."],
   ] },
   "seoul-transit": { name: "Following a route in Seoul", stops: [
     ["서울에서", "in Seoul (where an action happens)", "Say where you’re traveling around."],
@@ -259,6 +293,10 @@ const scenes = {
     ["은행", "bank", "Find the building with an ATM."],
     ["궁", "palace", "Stop at the palace gate."],
     ["박물관", "museum", "Walk into the exhibition hall."],
+    ["도로", "road", "Follow the road toward the market."],
+    ["인도", "sidewalk", "Stay on the sidewalk as traffic passes."],
+    ["신호등", "traffic light / stoplight", "Stop at the red traffic light."],
+    ["나무", "tree", "Stand under a street tree to check your route."],
   ] },
   "arrival": { name: "Arriving for a trip", stops: [
     ["공항", "airport", "Step off the plane."],
@@ -304,6 +342,8 @@ const scenes = {
     ["언제?", "when?", "Your friend suggests meeting. Ask when."],
     ["만나요", "let’s meet / we meet", "Suggest meeting at the park."],
     ["와요", "I come / someone comes", "Say you’re coming to the meeting spot."],
+    ["점심", "lunch", "Invite a friend to lunch."],
+    ["저녁 식사", "dinner", "Pick a time to have dinner together."],
   ] },
   "clock-chat": { name: "Checking the time", stops: [
     ["몇 시예요?", "what time is it?", "Ask someone for the time."],
@@ -331,6 +371,7 @@ const scenes = {
     ["지갑", "wallet", "Reach for the thing holding your cash."],
     ["돈", "money", "Pull out the cash."],
     ["사요", "I buy it", "Decide to buy the item."],
+    ["색", "color", "Choose the color you want to buy."],
   ] },
   "directions": { name: "Asking for directions", stops: [
     ["실례합니다", "excuse me", "Politely approach a passerby."],

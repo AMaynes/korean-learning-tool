@@ -11,7 +11,7 @@ export function Reading() {
   const [sentences, setSentences] = useState<string[]>([])
   return <>
     <div className="section-heading"><div><h1>Reading Trainer</h1>
-      <p>Tap a word to hear it or its eye icon to see the meaning. Submit to compare your guesses.</p></div></div>
+      <p>Tap a word to hear it. Use its eye to see the meaning and grammar, or reveal the whole passage.</p></div></div>
     {sentences.length ? <ReadingSheet sentences={sentences} edit={() => setSentences([])} /> :
       <form className="panel exercise-panel answer-form" onSubmit={event => {
         event.preventDefault()
@@ -75,20 +75,21 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
   const translations = useRef(new Map<string, Promise<string>>())
   const onlineRequest = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const [allVisible, setAllVisible] = useState(false)
+  const [analysisRequested, setAnalysisRequested] = useState(false)
   const [failed, setFailed] = useState(false)
   const [deviceAvailable, setDeviceAvailable] = useState(false)
   const [soundError, setSoundError] = useState(false)
   const request = useRef<AbortController | null>(null)
   const [analysis, setAnalysis] = useState(new Map<string, (Breakdown | undefined)[]>())
   useEffect(() => {
-    if (!submitted) return
+    if (!analysisRequested) return
     const pasted = [...new Set(sentences.filter(sentence => !reviewedSentence(sentence)))]
     if (!pasted.length) return
     let active = true
     void analyzePastedSentences(pasted).then(result => { if (active) setAnalysis(result) }).catch(() => {})
     return () => { active = false }
-  }, [submitted, sentences])
+  }, [analysisRequested, sentences])
   useEffect(() => () => {
     onlineRequest.current?.abort()
     request.current?.abort()
@@ -102,7 +103,7 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
       { fallback: true, clip: readingAudioPrompts.has(clip) ? clip : null })
   }
 
-  /** Peeking and submitting share one online request per distinct word or sentence. */
+  /** Individual and passage reveals share one online request per distinct word or sentence. */
   function lookup(text: string) {
     const cached = translations.current.get(text)
     if (cached) return cached
@@ -121,19 +122,19 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
 
   function toggleMeaning(key: string, word: string, visible: boolean, meaning?: string) {
     setWordVisibility(old => ({ ...old, [key]: !visible }))
-    if (visible || meaning !== undefined) return
+    if (visible) return
+    setAnalysisRequested(true)
+    if (meaning !== undefined) return
     setLookupErrors(old => { const next = new Set(old); next.delete(word); return next })
     void lookup(word).catch(() => {
       if (!onlineRequest.current?.signal.aborted) setLookupErrors(old => new Set(old).add(word))
     })
   }
 
-  async function submit(onDevice = false) {
+  async function translatePassage(onDevice = false) {
     if (request.current) return
     const controller = new AbortController()
     request.current = controller
-    if (!submitted) setWordVisibility({})
-    setSubmitted(true)
     setBusy(true)
     setFailed(false)
     const pending = new Set(sentences.filter(sentence => !reviewedSentence(sentence))
@@ -142,6 +143,7 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
     try {
       device = onDevice ? await openDeviceTranslator(controller.signal) : undefined
       for (const text of pending) {
+        if (controller.signal.aborted) return
         if (Object.hasOwn(meanings, text)) continue
         if (!device) { await lookup(text); continue }
         const value = await device.translate(text, { signal: controller.signal })
@@ -157,12 +159,26 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
       }).catch(() => {})
     } finally {
       device?.destroy()
-      request.current = null
+      if (request.current === controller) request.current = null
       if (!controller.signal.aborted) setBusy(false)
     }
   }
 
-  return <form className="reading-sheet" onSubmit={event => { event.preventDefault(); void submit() }}>
+  function togglePassage() {
+    setWordVisibility({})
+    setAllVisible(!allVisible)
+    if (allVisible) {
+      request.current?.abort()
+      request.current = null
+      setBusy(false)
+      setFailed(false)
+    } else {
+      setAnalysisRequested(true)
+      void translatePassage()
+    }
+  }
+
+  return <div className="reading-sheet">
     <div className="button-row">
       <button className="text-button" type="button" onClick={edit}>Edit passage</button>
       <GrammarList />
@@ -200,7 +216,7 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
       return <section className="reading-sentence" key={i} aria-label={'Sentence ' + (i + 1)}>
       <div className="reading-line">{words[i].map(({ word, position }, j) => {
         const key = i + '-' + j
-        const visible = wordVisibility[key] ?? submitted
+        const visible = wordVisibility[key] ?? allVisible
         const gloss = reviewed?.glosses[j] ?? meanings[word]
         const toggleLabel = (visible ? 'Hide meaning of ' : 'Show meaning of ') + word
         return <div className="reading-word" key={key}>
@@ -220,7 +236,7 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
           {visible && readingToken(word) && <small className="reading-gloss" aria-live="polite">
             {gloss ?? (lookupErrors.has(word) || (failed && !busy) ? 'Translation unavailable' : 'Translating…')}
           </small>}
-          {submitted && readingToken(word) && <WordFormation word={word} reviewed={Boolean(reviewed)} inferred={analysis.get(sentence)?.[j]} />}
+          {visible && readingToken(word) && <WordFormation word={word} reviewed={Boolean(reviewed)} inferred={analysis.get(sentence)?.[j]} />}
         </div>
       })}
         <button className="button quiet" type="button" aria-label={'Hear sentence ' + (i + 1)} onClick={() => play(sentence)}><Icon name="sound" /></button>
@@ -228,16 +244,17 @@ function ReadingSheet({ sentences, edit }: { sentences: string[]; edit: () => vo
       <label className="field reading-sentence-guess">Your sentence translation
         <input lang="en" placeholder="What does the whole sentence mean in English?" />
       </label>
-      {submitted && translation && <p className="reading-translation"><strong>{reviewed ? 'Translation' : 'Machine translation'}</strong> <em>{translation}</em></p>}
+      {allVisible && translation && <p className="reading-translation"><strong>{reviewed ? 'Translation' : 'Machine translation'}</strong> <em>{translation}</em></p>}
     </section>})}</div>
     {soundError && <p role="status">Audio couldn’t play. Tap the word or speaker to retry.</p>}
     {failed && <p role="status">Translation was interrupted. Retry to finish the passage.</p>}
     {failed && deviceAvailable && <button type="button" className="button" disabled={busy}
-      onClick={() => void submit(true)}>Use device translation (may download a language pack)</button>}
-    <button className="button primary" disabled={busy || (submitted && !failed)}>
-      {busy ? 'Translating…' : failed ? 'Retry translations' : submitted ? 'Translations shown' : 'Submit'}
+      onClick={() => void translatePassage(true)}>Use device translation (may download a language pack)</button>}
+    {failed && <button type="button" className="button" disabled={busy} onClick={() => void translatePassage()}>Retry translations</button>}
+    <button type="button" className="button primary" aria-expanded={allVisible} onClick={togglePassage}>
+      {allVisible ? 'Hide all' : 'Reveal all'}
     </button>
-  </form>
+  </div>
 }
 
 function WordFormation({ word, reviewed, inferred }: { word: string; reviewed: boolean; inferred?: Breakdown }) {

@@ -427,6 +427,12 @@ function SentenceStructure() {
         <h3>Link three actions</h3>
         <p>Keep each action at the end of its own Korean clause. The first two verbs take connecting endings. Particles mark the nouns. The last verb finishes the statement.</p>
         <LinkedStatement />
+        <h3>Same word order, different endings</h3>
+        <ul>
+          <li><Korean>같이 먹자.</Korean> <em>Let’s eat together.</em> Add <Korean>-자</Korean> to <Korean>먹-</Korean> for a casual suggestion.</li>
+          <li><Korean>같이 먹을까요?</Korean> <em>Shall we eat together?</em> With the same stem, <Korean>-을까요?</Korean> offers the suggestion as a polite question.</li>
+          <li><Korean><SpokenWord word="음식이">음식<u>이</u></SpokenWord> 맵네요!</Korean> <em>Wow, the food is spicy!</em> <Korean>이</Korean> is the <GrammarLabel term="Subject">subject</GrammarLabel> particle. Add <Korean>-네요</Korean> to <Korean>맵-</Korean> to express what you just noticed.</li>
+        </ul>
       </> },
       { label: 'Questions', content: <>
         <h3>Ask for information</h3>
@@ -439,17 +445,6 @@ function SentenceStructure() {
         <p>Put the requested action last. Use <Korean>-(으)세요</Korean> for a polite instruction or <Korean>-아/어 주세요</Korean> to ask someone to do you a favor.</p>
         <ExampleParts parts={[['Object', '책을', 'the book', '을 · object particle', '을'], ['Instruction', '읽으세요.', 'please read', 'Verb + polite instruction ending']]} meaning="Please read the book." />
         <ExampleParts parts={[['Object', '책을', 'the book', '을 · object particle', '을'], ['Action', '읽어', 'read', 'Verb'], ['Request', '주세요.', 'please do it for me', 'Auxiliary verb']]} meaning="Please read the book for me." />
-      </> },
-      { label: 'Suggestions', content: <>
-        <h3>Suggest doing something together</h3>
-        <p>Use <Korean>-자</Korean> for a casual suggestion or <Korean>-(으)ㄹ까요?</Korean> to ask what the other person thinks.</p>
-        <ExampleParts parts={[['Together', '같이', 'together', 'Adverb'], ['Suggestion', '먹자.', 'let’s eat', 'Verb + suggestion ending']]} meaning="Let’s eat together." />
-        <ExampleParts parts={[['Together', '같이', 'together', 'Adverb'], ['Suggestion', '먹을까요?', 'shall we eat?', 'Verb + question ending']]} meaning="Shall we eat together?" />
-      </> },
-      { label: 'Exclamations', content: <>
-        <h3>React to something you notice</h3>
-        <p>Use <Korean>-네요</Korean> when something strikes you in the moment, such as tasting food for the first time.</p>
-        <ExampleParts parts={[['Subject', '음식이', 'the food', '이 · subject particle', '이'], ['Reaction', '맵네요!', 'is spicy!', 'Adjective + reaction ending']]} meaning="Wow, the food is spicy!" />
       </> },
     ]} />
     <a className="text-button" href="#grammar">Practice sentence structure <Icon name="arrow" size={15} /></a>

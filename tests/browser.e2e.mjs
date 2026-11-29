@@ -324,7 +324,8 @@ describe('deployed study workflow', { concurrency: false }, () => {
 
     await sections.getByRole('button', { name: 'Sentence Structures', exact: true }).click()
     const sentenceExamples = page.locator('#sentence')
-    for (const title of ['Questions', 'Commands & requests', 'Suggestions', 'Exclamations', 'Statements']) {
+    assert.deepEqual(await sentenceExamples.getByRole('tab').allTextContents(), ['Statements', 'Questions', 'Commands & requests'])
+    for (const title of ['Questions', 'Commands & requests', 'Statements']) {
       await sentenceExamples.getByRole('tab', { name: title, exact: true }).click()
       const panel = sentenceExamples.getByRole('tabpanel', { name: title, exact: true })
       await panel.locator('figure').first().waitFor()
@@ -335,6 +336,7 @@ describe('deployed study workflow', { concurrency: false }, () => {
       assert.equal(await sentenceExamples.getByRole('tabpanel').count(), 1)
     }
     const statements = sentenceExamples.getByRole('tabpanel', { name: 'Statements' })
+    assert.deepEqual(await statements.getByRole('listitem').locator('[lang=ko]:first-child').allTextContents(), ['같이 먹자.', '같이 먹을까요?', '음식이 맵네요!'])
     const statementFigures = statements.locator('figure')
     assert.equal(await statementFigures.count(), 2)
     const linked = statementFigures.nth(1)

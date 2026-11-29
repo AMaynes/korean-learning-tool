@@ -656,7 +656,7 @@ describe('deployed study workflow', { concurrency: false }, () => {
     await page.getByRole('button', { name: 'Conjugation Practice' }).click()
     await select(page, 'Conjugation type', 'past')
     for (let i = 0; i < 5; i++) {
-      assert.equal(await cue.innerText(), 'Past polite')
+      assert.equal(await cue.textContent(), 'Past polite')
       assert.equal(await page.locator('.exercise-prompt em').isVisible(), true)
       assert.equal(await page.getByRole('textbox', { name: 'Your answer' }).count(), 0)
       await page.getByRole('button', { name: 'Flip card', exact: true }).click()

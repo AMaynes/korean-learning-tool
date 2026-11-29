@@ -364,10 +364,13 @@ export const numeralTypes = firstExamples(numeralGlossary)
 export const adjectiveTypes = firstExamples(adjectiveGlossary)
 export const verbTypes = firstExamples(verbGlossary)
 
-export const modifierTypes: readonly IntroType[] = [
+export const determinerTypes: readonly IntroType[] = [
   ['Demonstrative determiner', '이 책', 'this book', ['이', 'this', 'is a determiner because it points out which book.']],
   ['Quantity determiner', '세 사람', 'three people', ['세', 'three', 'is a determiner because it tells how many people.']],
   ['Descriptive determiner', '새 책', 'a new book', ['새', 'new', 'is a determiner because it says what kind of book.']],
+]
+
+export const adverbTypes: readonly IntroType[] = [
   ['Time or frequency adverb', '자주 만나요.', 'We meet often.', ['자주', 'often', 'is an adverb because it tells how often we meet.']],
   ['Manner adverb', '빨리 먹어요.', 'I eat quickly.', ['빨리', 'quickly', 'is an adverb because it tells how I eat.']],
   ['Degree adverb', '아주 매워요.', 'It’s very spicy.', ['아주', 'very', 'is an adverb because it tells how spicy the food is.']],

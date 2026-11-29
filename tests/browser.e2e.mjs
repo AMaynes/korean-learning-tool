@@ -289,7 +289,23 @@ describe('deployed study workflow', { concurrency: false }, () => {
     }
     await page.getByRole('table', { name: 'What conjugates', exact: true }).getByText('Copula 이다', { exact: true }).waitFor()
     await page.getByRole('tab', { name: 'Determiners + Adverbs', exact: true }).click()
-    const modifierTable = page.getByRole('table', { name: 'Determiner and adverb types' })
+    const determiners = page.getByRole('region', { name: 'Determiners', exact: true })
+    const adverbs = page.getByRole('region', { name: 'Adverbs', exact: true })
+    for (const [section, unit, count] of [[determiners, 'a determiner', 3], [adverbs, 'an adverb', 5]]) {
+      assert.equal(await section.getByRole('rowheader').count(), count)
+      await section.getByText(`Does ${unit} take particles?`, { exact: true }).waitFor()
+      await section.getByText(`Does ${unit} conjugate?`, { exact: true }).waitFor()
+    }
+    await page.setViewportSize({ width: 1280, height: 860 })
+    const left = await determiners.boundingBox()
+    const right = await adverbs.boundingBox()
+    assert.equal(left.y, right.y)
+    assert.ok(left.x + left.width <= right.x)
+    assert.ok(Math.abs(left.width - right.width) <= 1)
+    await page.setViewportSize({ width: 390, height: 844 })
+    assert.ok((await adverbs.boundingBox()).y > (await determiners.boundingBox()).y)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    const modifierTable = adverbs.getByRole('table', { name: 'Adverb types' })
     const manner = modifierTable.getByRole('row', { name: /Manner adverb/ })
     await manner.locator('.intro-word-glosses').getByText('빨리', { exact: true }).waitFor()
     assert.deepEqual(await manner.locator('td > em').allTextContents(), ['I eat quickly.'])
@@ -329,7 +345,7 @@ describe('deployed study workflow', { concurrency: false }, () => {
     assert.equal(await page.evaluate(() => window.lastPronunciation), '밥을')
     const glossaryLabels = new Set((await page.locator('.intro-grammar-label').allTextContents()).map(label => label.toLowerCase()))
     assert.deepEqual([...glossaryLabels].sort(), [
-      'adjective', 'adverb', 'batchim', 'coda', 'determiners', 'modifiers', 'nominals',
+      'adjective', 'adverbs', 'batchim', 'coda', 'determiners', 'modifiers', 'nominals',
       'noun', 'object', 'particles', 'predicate', 'pronoun', 'subject', 'topic', 'verb',
       ...nounExamples.map(([label]) => label.toLowerCase()),
       ...Object.values(subtypesByTab).flat().map(label => label.toLowerCase()),

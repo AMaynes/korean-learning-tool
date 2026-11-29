@@ -212,6 +212,8 @@ details p { font-size: 13px; margin-bottom: 7px; }
 .intro-tablist { align-self: auto; justify-self: start; max-width: 100%; }
 .intro-tablist button[aria-selected="true"] { background: var(--accent-bg); border-color: var(--control-line); color: var(--accent); }
 .intro-tabs [role="tabpanel"]:not([hidden]) { display: grid; gap: 10px; min-width: 0; }
+.modifier-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 14px; }
+.modifier-columns > section { display: grid; min-width: 0; align-content: start; gap: 8px; }
 .intro-application { padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); }
 .intro-application dl { display: grid; gap: 6px; margin: 0 0 6px; }
 .intro-application dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; }

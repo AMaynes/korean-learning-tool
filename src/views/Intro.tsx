@@ -12,7 +12,7 @@
 import { Fragment, createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
-  adjectiveTypes, conjugationRules, introGlossary, introWordMeanings, modifierTypes, nounTypes,
+  adjectiveTypes, adverbTypes, conjugationRules, determinerTypes, introGlossary, introWordMeanings, nounTypes,
   numeralTypes, particleTypes, pronounTypes, verbTypes,
 } from '../data/intro'
 import type { ExampleFocus, GlossaryExample, IntroTerm, IntroType } from '../data/intro'
@@ -183,20 +183,28 @@ export function Intro({ openHangul = false }: { openHangul?: boolean }) {
         <LessonSection id="modifiers" title="Modifiers + Particles + Conjugation">
           <p><GrammarLabel term="Modifier">Modifiers</GrammarLabel> add detail, <GrammarLabel term="Particles">particles</GrammarLabel> mark each phrase’s job, and conjugation gives the predicate an ending.</p>
           <LessonTabs sectionId="modifiers" tabs={[
-            { label: "Determiners + Adverbs", content: <>
-              <p><GrammarLabel term="Determiner">Determiners</GrammarLabel> go directly before nouns and tell which one, how many, or what kind. An <GrammarLabel term="Adverb">adverb</GrammarLabel> often tells when, how, or to what degree something happens.</p>
-              <TypeTable title="Determiner and adverb types" rows={modifierTypes} />
-              <ApplicationChecks unit="a determiner" particles="No" conjugates={false} note="The particle follows the whole phrase."
-                examples={[
-                  [[["세 사람", "three people"], ["을", "object marker"], ["세 사람을", "three people as the object"]], ["세", "three", "is the determiner. The object particle 을 comes after the noun 사람."]],
-                ]}
-              />
-              <ApplicationChecks unit="an adverb" particles="Yes" conjugates={false} note="Some adverbs take a particle for emphasis."
-                examples={[
-                  [[["아직", "still"], ["도", "emphasis"], ["아직도", "still, even now"]], ["아직", "still", "is the adverb. 도 adds emphasis."]],
-                ]}
-              />
-            </> },
+            { label: "Determiners + Adverbs", content: <div className="modifier-columns">
+              <section aria-labelledby="determiners-title">
+                <h3 id="determiners-title"><GrammarLabel term="Determiner">Determiners</GrammarLabel></h3>
+                <p>A determiner goes directly before a noun and tells which one, how many, or what kind.</p>
+                <ApplicationChecks unit="a determiner" particles="No" conjugates={false} note="The particle follows the whole phrase."
+                  examples={[
+                    [[["세 사람", "three people"], ["을", "object marker"], ["세 사람을", "three people as the object"]], ["세", "three", "is the determiner. The object particle 을 comes after the noun 사람."]],
+                  ]}
+                />
+                <TypeTable title="Determiner types" rows={determinerTypes} />
+              </section>
+              <section aria-labelledby="adverbs-title">
+                <h3 id="adverbs-title"><GrammarLabel term="Adverb">Adverbs</GrammarLabel></h3>
+                <p>An adverb often tells when, how, or to what degree something happens.</p>
+                <ApplicationChecks unit="an adverb" particles="Yes" conjugates={false} note="Some adverbs take a particle for emphasis."
+                  examples={[
+                    [[["아직", "still"], ["도", "emphasis"], ["아직도", "still, even now"]], ["아직", "still", "is the adverb. 도 adds emphasis."]],
+                  ]}
+                />
+                <TypeTable title="Adverb types" rows={adverbTypes} />
+              </section>
+            </div> },
             { label: "Particles", content: <>
               <TypeTable title="What takes particles" rows={[
                 ['Nouns, pronouns, numerals', '음식을 / 저는 / 둘이', 'food / I / two people', ['을 / 는 / 이', 'object / topic / subject markers', 'are the particles attached to the noun, pronoun, and numeral.']],

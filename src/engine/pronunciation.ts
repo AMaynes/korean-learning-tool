@@ -1,13 +1,4 @@
-/**
- * Overview & Purpose: Generate letter and final-consonant pronunciation cards.
- *
- * Architectural Relationships: The pronunciation view draws cards from the Unicode Hangul ranges.
- *
- * External Resources: Unicode Hangul composition and NIKL standard pronunciation rules.
- *
- * Notes: Cards teach syllables in isolation. Sounds may change when syllables connect.
- */
-
+/** Hangul alphabet chart letters, romanization, and playable syllables. */
 
 import { composeHangul } from './korean'
 
@@ -15,13 +6,6 @@ const initials = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
 const vowels = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ']
 const silentInitial = initials.indexOf('ㅇ')
 const carrierVowel = vowels.indexOf('ㅡ')
-/** A visible symbol and the Hangul syllable to give to the Korean voice. */
-export interface PronunciationCard {
-  prompt: string
-  sound: string
-  silent?: boolean
-}
-
 const consonantCards = initials.map((prompt, index) => ({
   prompt, sound: composeHangul(index, carrierVowel, 0), silent: index === silentInitial,
 }))

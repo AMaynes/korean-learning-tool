@@ -21,7 +21,7 @@ The vocabulary registry resolves eight independent categories. Exercise engines 
 
 ## Study modules
 
-- **Intro → Hangul + Pronunciation** includes 21 vowel and 19 consonant flashcards. Play or reveal the sound, rate yourself, or choose Next to skip without affecting your score.
+- **Intro → Hangul + Pronunciation** has a clickable alphabet chart with letter sounds and a lesson on how letters form syllables.
 - **Vocabulary Library** groups related words and forms together in each searchable list, with examples for particles and endings.
 - **Vocabulary Recall** offers mental and typed practice, including **Korean Sound → English** for listening recall. Typed practice draws recently missed cards more often and recently correct cards less often. Tap the card’s info button for instructions.
 - **Grammar Trainer** lets you choose one particle or ending, apply it to a base word, and flip to see the result, meaning, and rule. It also includes sentence writing and decoding. Open-ended alternatives can be compared against sample answers and self-reviewed.

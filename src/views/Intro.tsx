@@ -16,7 +16,6 @@ import {
   numeralTypes, particleTypes, pronounTypes, verbTypes,
 } from '../data/intro'
 import type { ExampleFocus, GlossaryExample, IntroTerm, IntroType } from '../data/intro'
-import { Pronunciation } from './Pronunciation'
 import { hangulAlphabet } from '../engine/pronunciation'
 import { Icon, Korean, spokenText, SpokenWord, speakKorean, stopKoreanAudio } from './shared'
 
@@ -99,7 +98,6 @@ export function Intro({ openHangul = false }: { openHangul?: boolean }) {
           <LessonTabs sectionId="hangul" tabs={[
             { label: 'Korean Alphabet (Hangul)', content: <HangulAlphabet /> },
             { label: 'Hangul Syllables', content: <HangulSyllables /> },
-            { label: 'Pronunciation practice', content: <Pronunciation /> },
           ]} />
         </LessonSection>
 

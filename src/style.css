@@ -106,14 +106,7 @@ p { color: var(--muted); line-height: 1.55; }
 .recall-word { max-width: 100%; font-size: clamp(29px, 4vw, 56px); font-weight: 760; letter-spacing: -.055em; overflow-wrap: anywhere; line-height: 1.18; }
 .recall-face p { font-size: 13px; }
 .typing-face { min-height: 175px; }
-.pronunciation-panel { max-width: 660px; }
-.pronunciation-face .recall-word { font-size: clamp(64px, 12vw, 114px); }
 .pronunciation-note { font-size: 13px; }
-.pronunciation-play { justify-self: start; }
-.pronunciation-rating { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.pronunciation-rating legend { padding: 0; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
-.pronunciation-rating p { font-size: 14px; }
-.pronunciation-rating .button { min-width: 60px; }
 .card-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
 .aside-panel { padding: 17px; }
 .aside-title { display: flex; gap: 8px; align-items: center; color: var(--accent); }
@@ -432,7 +425,6 @@ td [lang="ko"] { color: var(--accent); font-weight: 650; }
 }
 
 @media (max-width: 640px) {
-  .section-heading .segmented[aria-label="Pronunciation practice"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .recall-workspace { max-width: 58rem; }

@@ -1011,50 +1011,30 @@ describe('deployed study workflow', { concurrency: false }, () => {
     await reopened.close()
   })
 
-  it('plays a pronunciation card before offering Y or N and advances after rating', async () => {
+  it('keeps the Hangul reference lessons without a pronunciation practice tab', async () => {
     const page = await browser.newPage()
-    await page.setViewportSize({ width: 390, height: 844 })
-    await mockKoreanAudio(page)
     await page.goto(projectPage)
     assert.equal(await page.getByRole('link', { name: 'Pronouncing Hangul', exact: true }).count(), 0)
     await page.getByRole('link', { name: 'Intro', exact: true }).click()
-    await page.getByRole('button', { name: 'Hangul + Pronunciation', exact: true }).click()
-    await page.getByRole('tab', { name: 'Pronunciation practice' }).click()
-    await heading(page, 'Pronouncing Hangul')
-    const letter = page.getByRole('region', { name: 'Vowels practice' }).getByRole('heading')
-    const letterPrompt = await letter.textContent()
-    assert.match(letterPrompt, /^[ㄱ-ㅣ]$/u)
-    assert.equal(await page.getByText('Did you get it correct?').count(), 0)
-    await page.getByRole('button', { name: 'Play sound' }).click()
-    await page.getByText('Did you get it correct?').waitFor()
-    assert.match(await page.evaluate(() => window.lastPronunciation), /^[가-힣]$/u)
-    await page.getByRole('button', { name: 'Yes', exact: true }).click()
-    await page.getByText('1 / 1 correct', { exact: true }).waitFor()
-    assert.notEqual(await letter.textContent(), letterPrompt)
-
-    assert.equal(await page.getByRole('button', { name: 'Syllables', exact: true }).count(), 0)
-    for (const name of ['Vowels', 'Consonants']) {
-      await page.getByRole('button', { name, exact: true }).click()
-      const region = page.getByRole('region', { name: name + ' practice' })
-      const before = await region.getByRole('heading').innerText()
-      const score = await region.getByText(/correct$/).innerText()
-      await region.getByRole('button', { name: 'Next', exact: true }).click()
-      assert.notEqual(await region.getByRole('heading').innerText(), before)
-      await region.getByText(score, { exact: true }).waitFor()
-    }
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    const hangul = page.locator('#hangul')
+    await hangul.locator('summary').click()
+    assert.deepEqual(await hangul.getByRole('tab').allTextContents(), ['Korean Alphabet (Hangul)', 'Hangul Syllables'])
     await page.close()
   })
 
-  it('plays a bundled consonant clip without device voices', async () => {
+  it('plays a bundled alphabet chart clip from the old pronunciation bookmark', async () => {
     const page = await browser.newPage()
-    await page.addInitScript(() => Object.defineProperty(speechSynthesis, 'getVoices', { value: () => [] }))
+    await page.addInitScript(() => {
+      Object.defineProperty(speechSynthesis, 'getVoices', { value: () => [] })
+      const play = HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play = function () {
+        this.addEventListener('playing', () => { window.playedClip = this.currentSrc }, { once: true })
+        return play.call(this)
+      }
+    })
     await page.goto(projectPage + '#pronunciation')
-    await page.getByRole('tab', { name: 'Pronunciation practice' }).click()
-    await page.getByRole('button', { name: 'Consonants', exact: true }).click()
-    await page.getByRole('button', { name: 'Play sound' }).click()
-    await page.getByRole('button', { name: 'Yes', exact: true }).click()
-    await page.getByText('1 / 1 correct', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Play ㄱ, g / k', exact: true }).click()
+    await page.waitForFunction(() => window.playedClip?.endsWith('/ko-f1-adf8.mp3'))
     await page.close()
   })
 

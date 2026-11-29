@@ -37,7 +37,6 @@ korean-learning-tool/
 │       ├── Intro.tsx
 │       ├── Library.tsx
 │       ├── Practice.tsx
-│       ├── Pronunciation.tsx
 │       ├── Recall.tsx
 │       ├── Settings.tsx
 │       └── shared.tsx
@@ -77,7 +76,6 @@ korean-learning-tool/
 | `src/views/Library.tsx` | Displays bundled vocabulary decks in a compact searchable table. |
 | `src/views/VideoResources.tsx` | Lists Korean input and dialogue videos for the two resource pages. |
 | `src/views/Practice.tsx` | Houses grammar and sentence interactions. |
-| `src/views/Pronunciation.tsx` | Presents the two Pronouncing Hangul decks with playback and self-rating. |
 | `src/views/Recall.tsx` | Houses mental flashcards and adaptive typing practice. |
 | `src/views/Settings.tsx` | Houses list configuration, preferences, resets, and backups. |
 | `src/views/shared.tsx` | Provides reusable accessible study and file controls. |

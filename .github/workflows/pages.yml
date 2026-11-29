@@ -38,16 +38,21 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: public/assets/ko-f1-*.mp3
+          # Bump the voice version when the synthesis settings or audio format change.
+          restore-keys: supertonic3-f1-v1-
           key: supertonic3-f1-v1-${{ hashFiles('korean-prompts.json', 'scripts/build-hangul-audio.py') }}
+      - name: Find missing voice clips
+        id: clips
+        run: node scripts/missing-audio.mjs korean-prompts.json missing-prompts.json public/assets
       - name: Render Korean voice clips
-        if: steps.korean-audio.outputs.cache-hit != 'true'
+        if: steps.clips.outputs.missing != '0'
         run: |
           model=sherpa-onnx-supertonic-3-tts-int8-2026-05-11
           curl -fLsS --retry 3 "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$model.tar.bz2" -o "$RUNNER_TEMP/model.tar.bz2"
           tar -xjf "$RUNNER_TEMP/model.tar.bz2" -C "$RUNNER_TEMP"
           python3 -m venv "$RUNNER_TEMP/tts-env"
           "$RUNNER_TEMP/tts-env/bin/pip" install sherpa-onnx soundfile numpy
-          "$RUNNER_TEMP/tts-env/bin/python" scripts/build-hangul-audio.py "$RUNNER_TEMP/$model" korean-prompts.json
+          "$RUNNER_TEMP/tts-env/bin/python" scripts/build-hangul-audio.py "$RUNNER_TEMP/$model" missing-prompts.json
       - name: Save Korean voice clips
         if: steps.korean-audio.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4

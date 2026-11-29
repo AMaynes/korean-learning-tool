@@ -426,13 +426,35 @@ function SentenceStructure() {
         <p>When it’s clear who’s eating, you can leave out <Korean><SpokenWord word="저는">저<u>는</u></SpokenWord></Korean> (<em>I</em>) and say <Korean><SpokenWord word="밥을">밥<u>을</u></SpokenWord> 먹어요</Korean> (<em>I eat rice</em>).</p>
         <h3>Link three actions</h3>
         <p>Keep each action at the end of its own Korean clause. The first two verbs take connecting endings. Particles mark the nouns. The last verb finishes the statement.</p>
-        <LinkedStatement />
+        <ExampleParts clauses={[
+          { meaning: 'I eat rice,', parts: [
+            ['Topic', '저는', 'I', '는 · topic particle', '는'],
+            ['Object', '밥을', 'rice', '을 · object particle', '을'],
+            ['Predicate', '먹고', 'eat and', '먹- + -고 · links to the next action', '고'],
+          ] },
+          { meaning: 'go to school,', parts: [
+            ['Destination', '학교에', 'to school', '에 · destination particle', '에'],
+            ['Predicate', '가서', 'go and then', '가- + -아서 → 가서 · links to what happens there', '서'],
+          ] },
+          { meaning: 'and meet a friend there.', parts: [
+            ['Object', '친구를', 'a friend', '를 · object particle', '를'],
+            ['Predicate', '만나요.', 'meet', '만나- + -아요 → 만나요 · polite ending'],
+          ] },
+        ]} />
+        <p>The speaker does all three actions, so <Korean>저는</Korean> appears only once.</p>
         <h3>Same word order, different endings</h3>
-        <ul>
-          <li><Korean>같이 먹자.</Korean> <em>Let’s eat together.</em> Add <Korean>-자</Korean> to <Korean>먹-</Korean> for a casual suggestion.</li>
-          <li><Korean>같이 먹을까요?</Korean> <em>Shall we eat together?</em> With the same stem, <Korean>-을까요?</Korean> offers the suggestion as a polite question.</li>
-          <li><Korean><SpokenWord word="음식이">음식<u>이</u></SpokenWord> 맵네요!</Korean> <em>Wow, the food is spicy!</em> <Korean>이</Korean> is the <GrammarLabel term="Subject">subject</GrammarLabel> particle. Add <Korean>-네요</Korean> to <Korean>맵-</Korean> to express what you just noticed.</li>
-        </ul>
+        <ExampleParts parts={[
+          ['Together', '같이', 'together', 'Adverb'],
+          ['Predicate', '먹자.', 'let’s eat', '먹- + -자 · casual suggestion', '자'],
+        ]} meaning="Let’s eat together." />
+        <ExampleParts parts={[
+          ['Together', '같이', 'together', 'Adverb'],
+          ['Predicate', '먹을까요?', 'shall we eat?', '먹- + -을까요? · polite question suggesting an action', '을까요'],
+        ]} meaning="Shall we eat together?" />
+        <ExampleParts parts={[
+          ['Subject', '음식이', 'the food', '이 · subject particle', '이'],
+          ['Predicate', '맵네요!', 'is spicy!', '맵- + -네요 · reaction to what you just noticed', '네요'],
+        ]} meaning="Wow, the food is spicy!" />
       </> },
       { label: 'Questions', content: <>
         <h3>Ask for information</h3>
@@ -470,66 +492,37 @@ function SyllableBlock({ letters: [initial, vowel, result, endings = []], positi
   </figure>
 }
 
-/** Read each clause in Korean order, then move its verb into English order. */
-function LinkedStatement() {
-  const clauses = [
-    {
-      words: [['저', '는'], ['밥', '을'], ['먹', '고']],
-      literal: 'I · rice · eat and', english: 'I eat rice,',
-      rule: '는 marks the topic. 을 marks the object. 먹- + -고 links eating to the next action.',
-    },
-    {
-      words: [['학교', '에'], ['가', '서']],
-      literal: 'school-to · go and then', english: 'go to school,',
-      rule: '에 marks the destination. 가- + -아서 becomes 가서 and links going to school with what happens there.',
-    },
-    {
-      words: [['친구', '를'], ['만나', '요']],
-      literal: 'a friend · meet', english: 'and meet a friend there.',
-      rule: '를 marks the object. 만나요 ends the sentence politely. The speaker does all three actions, so 저는 appears only once.',
-    },
-  ] as const
-  function markedWords(words: readonly (readonly [string, string])[]) {
-    return words.map(([stem, suffix], i) => <Fragment key={stem}>
-      {i > 0 && ' '}<SpokenWord word={stem + suffix}>{stem}<u>{suffix}</u></SpokenWord>
-    </Fragment>)
-  }
-  return <figure className="intro-example linked-statement">
-    <figcaption>
-      <ExampleNumber />
-      <strong><Korean>{markedWords(clauses.flatMap<readonly [string, string]>(clause => clause.words))}.</Korean></strong><br />
-      <em>{clauses.map(clause => clause.english).join(' ')}</em>
-    </figcaption>
-    <table aria-label="Three clauses in Korean and English order">
-      <thead><tr><th scope="col">Korean order</th><th scope="col">English order</th></tr></thead>
-      <tbody>{clauses.map(({ words, literal, english, rule }) => <tr key={english}>
-        <td><Korean>{markedWords(words)}</Korean><br /><em>{literal}</em></td>
-        <td><em>{english}</em><p>{spokenText(rule)}</p></td>
-      </tr>)}</tbody>
-    </table>
-  </figure>
+type SentencePart = readonly [role: string, word: string, gloss: string, grammar: string, suffix?: string]
+type SentenceClause = { parts: readonly SentencePart[]; meaning: string }
+
+/** Keep the entire word playable when highlighting a particle or ending. */
+function markedWord(word: string, suffix?: string) {
+  if (!suffix) return spokenText(word)
+  const start = word.lastIndexOf(suffix)
+  const end = start + suffix.length
+  return <><SpokenWord word={word.slice(0, end)}>{word.slice(0, start)}<u>{suffix}</u></SpokenWord>{word.slice(end)}</>
 }
 
-/** Keep labeled Korean chunks in reading order and pair them with a full gloss. */
-function ExampleParts({ parts, meaning, note }: {
-  parts: readonly (readonly [label: string, korean: string, english: string, grammar: string, particle?: string])[]; meaning: string; note?: ReactNode
-}) {
-  function markParticle(word: string, particle?: string) {
-    if (!particle) return spokenText(word)
-    return <SpokenWord word={word}>{word.slice(0, -particle.length)}<u>{particle}</u></SpokenWord>
-  }
+/** Use the same word blocks for single clauses and linked sentences. */
+function ExampleParts(props: SentenceClause | { clauses: readonly SentenceClause[] }) {
+  const clauses = 'clauses' in props ? props.clauses : [props]
+  const words = clauses.flatMap(clause => clause.parts)
   return <figure className="intro-example">
     <figcaption>
       <ExampleNumber />
-      <strong><Korean>{parts.map(([label, word, , , particle], index) => <Fragment key={label}>{index > 0 && ' '}{markParticle(word, particle)}</Fragment>)}</Korean></strong><br />
-      <em>{spokenText(meaning)}</em>{note && <> {note}</>}
+      <strong><Korean>{words.map(([, word, , , suffix], i) =>
+        <Fragment key={i}>{i > 0 && ' '}{markedWord(word, suffix)}</Fragment>)}</Korean></strong><br />
+      <em>{clauses.map(clause => clause.meaning).join(' ')}</em>
     </figcaption>
-    <dl className="intro-parts">
-      {parts.map(([label, korean, english, grammar, particle]) => <div key={label}>
-        <dt>{isIntroTerm(label) ? <GrammarLabel term={label} /> : spokenText(label)}</dt>
-        <dd><Korean>{markParticle(korean, particle)}</Korean><small><em>{spokenText(english)}</em></small><span className="intro-part-grammar">{spokenText(grammar)}</span></dd>
-      </div>)}
-    </dl>
+    {clauses.map(({ parts, meaning }, i) => <Fragment key={i}>
+      {clauses.length > 1 && <p className="intro-clause-gloss">Clause {i + 1} · <em>{meaning}</em></p>}
+      <dl className="intro-parts">
+        {parts.map(([role, word, gloss, grammar, suffix], j) => <div key={j}>
+          <dt>{isIntroTerm(role) ? <GrammarLabel term={role} /> : spokenText(role)}</dt>
+          <dd><Korean>{markedWord(word, suffix)}</Korean><small><em>{spokenText(gloss)}</em></small><span className="intro-part-grammar">{spokenText(grammar)}</span></dd>
+        </div>)}
+      </dl>
+    </Fragment>)}
   </figure>
 }
 

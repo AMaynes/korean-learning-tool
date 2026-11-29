@@ -159,7 +159,7 @@ const verbGlossary = {
     ],
   },
   'Irregular verbs (shapeshifting)': {
-    definition: 'Some verb stems change in a special way with certain endings. Learn the change with the verb.',
+    definition: 'Some stems change before a vowel ending. For example, the ㄷ in 듣다 becomes ㄹ before -어요 but stays ㄷ before -고.',
     examples: [
       ['듣다 → 들어요', 'to listen → listen', ['듣 → 들', 'listen', 'shows the irregular ㄷ changing to ㄹ before -어요.']],
       ['돕다 → 도와요', 'to help → help', ['돕 → 도와요', 'help', 'shows the irregular ㅂ changing before the vowel ending.']],
@@ -176,7 +176,43 @@ const verbGlossary = {
   },
 } as const satisfies Record<string, GlossaryEntry>
 
+const adjectiveGlossary = {
+  'Dark-vowel adjectives': {
+    definition: 'For regular stems whose last vowel is other than ㅏ or ㅗ, use -어요 in the polite present.',
+    examples: [
+      ['길다 → 길어요', 'to be long → is long', ['길 + -어요', 'is long', 'uses -어요 because the stem vowel is ㅣ.']],
+      ['넓다 → 넓어요', 'to be wide → is wide', ['넓 + -어요', 'is wide', 'uses -어요 because the stem vowel is ㅓ.']],
+      ['멀다 → 멀어요', 'to be far → is far', ['멀 + -어요', 'is far', 'keeps the final ㄹ before -어요.']],
+    ],
+  },
+  'Light-vowel adjectives': {
+    definition: 'For regular stems whose last vowel is ㅏ or ㅗ, use -아요 in the polite present.',
+    examples: [
+      ['작다 → 작아요', 'to be small → is small', ['작 + -아요', 'is small', 'uses -아요 because the stem vowel is ㅏ.']],
+      ['좋다 → 좋아요', 'to be good → is good', ['좋 + -아요', 'is good', 'uses -아요 because the stem vowel is ㅗ.']],
+      ['비싸다 → 비싸요', 'to be expensive → is expensive', ['싸 + -아 → 싸', 'expensive', 'shows two identical vowels merging.']],
+    ],
+  },
+  'Irregular adjectives': {
+    definition: 'Some stems change before particular endings. For many ㅂ-irregular adjectives, ㅂ becomes 우 before -어요, giving 워요.',
+    examples: [
+      ['맵다 → 매워요', 'to be spicy → is spicy', ['맵 → 매워요', 'is spicy', 'shows ㅂ becoming 우, which combines with 어 to give 워.']],
+      ['춥다 → 추워요', 'to be cold → is cold', ['춥 → 추워요', 'is cold', 'follows the same ㅂ change as 맵다.']],
+      ['빠르다 → 빨라요', 'to be fast → is fast', ['빠르 → 빨라요', 'is fast', 'follows a different irregular pattern. 르 changes to ㄹ라 here.']],
+    ],
+  },
+  'Hada adjectives': {
+    definition: 'When a descriptive word ends in 하다, its polite present ends in 해요. The whole word describes a quality.',
+    examples: [
+      ['조용하다 → 조용해요', 'to be quiet → is quiet', ['조용해요', 'is quiet', 'describes a low noise level. 하다 becomes 해요.']],
+      ['피곤하다 → 피곤해요', 'to be tired → is tired', ['피곤해요', 'is tired', 'describes how someone feels. 하다 becomes 해요.']],
+      ['따뜻하다 → 따뜻해요', 'to be warm → is warm', ['따뜻해요', 'is warm', 'describes a temperature. 하다 becomes 해요.']],
+    ],
+  },
+} as const satisfies Record<string, GlossaryEntry>
+
 export const introGlossary = {
+  ...adjectiveGlossary,
   ...nounGlossary,
   ...pronounGlossary,
   ...numeralGlossary,
@@ -325,6 +361,7 @@ function firstExamples(glossary: Readonly<Record<string, GlossaryEntry>>): Intro
 export const nounTypes = firstExamples(nounGlossary)
 export const pronounTypes = firstExamples(pronounGlossary)
 export const numeralTypes = firstExamples(numeralGlossary)
+export const adjectiveTypes = firstExamples(adjectiveGlossary)
 export const verbTypes = firstExamples(verbGlossary)
 
 export const modifierTypes: readonly IntroType[] = [
@@ -377,6 +414,10 @@ export const conjugationRules = [
 
 /** Short English meanings for the Korean words used in the Intro examples. */
 export const introWordMeanings: Readonly<Record<string, string>> = {
+  길다: 'to be long',
+  길어요: 'is long',
+  조용하다: 'to be quiet',
+  조용해요: 'is quiet',
   '-어요': 'polite ending',
   가: 'subject marker',
   가고: 'go',

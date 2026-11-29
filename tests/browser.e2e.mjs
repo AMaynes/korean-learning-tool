@@ -223,9 +223,10 @@ describe('deployed study workflow', { concurrency: false }, () => {
     const subtypesByTab = {
       Pronouns: ['Personal', 'Demonstrative', 'Interrogative', 'Indefinite', 'Reflexive'],
       Numerals: ['Native Korean cardinal', 'Sino-Korean cardinal', 'Ordinal', 'Before a counter'],
+      Adjectives: ['Dark-vowel adjectives', 'Light-vowel adjectives', 'Irregular adjectives', 'Hada adjectives'],
       Verbs: ['Dark-vowel verbs', 'Light-vowel verbs', 'Irregular verbs (shapeshifting)', 'Do verbs (hada)'],
     }
-    const firstFocusByTab = { Pronouns: '저', Numerals: '하나', Verbs: '먹 + -어요' }
+    const firstFocusByTab = { Pronouns: '저', Numerals: '하나', Verbs: '먹 + -어요', Adjectives: '길 + -어요' }
 
     const grammarGroups = [
       ['Nominals', ['Nouns', 'Pronouns', 'Numerals']],
@@ -272,7 +273,8 @@ describe('deployed study workflow', { concurrency: false }, () => {
           const rules = category.getByRole('table', { name: 'How verb endings attach' })
           assert.deepEqual(await rules.getByRole('rowheader').allTextContents(), ['Direct attach', '아/어', '(으) buffer'])
         }
-        assert.deepEqual(await table.getByRole('rowheader').allTextContents(), labels)
+        assert.deepEqual(await table.locator('th[scope=row] .intro-grammar-label').allTextContents(), labels)
+        if (group === 'Predicates') assert.equal(await table.locator('th[scope=row] small em').count(), labels.length)
         for (const label of labels) {
           await table.getByRole('button', { name: label, exact: true }).click()
           await nounHelp.getByRole('heading', { name: label, exact: true }).waitFor()

@@ -12,7 +12,7 @@
 import { Fragment, createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
-  conjugationRules, introGlossary, introWordMeanings, modifierTypes, nounTypes,
+  adjectiveTypes, conjugationRules, introGlossary, introWordMeanings, modifierTypes, nounTypes,
   numeralTypes, particleTypes, pronounTypes, verbTypes,
 } from '../data/intro'
 import type { ExampleFocus, GlossaryExample, IntroTerm, IntroType } from '../data/intro'
@@ -145,7 +145,8 @@ export function Intro({ openHangul = false }: { openHangul?: boolean }) {
           <LessonTabs sectionId="predicates" tabs={[
             { label: "Verbs", content: <>
               <h3>Verb types</h3>
-              <TypeTable title="Verb types" typeHeading="Verb pattern" rows={verbTypes} />
+              <p><strong>Note.</strong> We group verbs by how their stems take endings. Drop <Korean>다</Korean> to find the stem, then use the table to form the everyday polite present. The particle rules below apply across these groups. In <Korean>밥을 먹어요</Korean> (<em>I eat rice</em>), <Korean>을</Korean> marks rice as the object.</p>
+              <TypeTable showDefinitions title="Verb types" typeHeading="Verb pattern" rows={verbTypes} />
               <ApplicationChecks unit="a verb" showRulesHeading particles="Sometimes" conjugates note="The verb stem takes an ending first. Some forms, like 걷기 and 먹지, can then take a particle."
                 examples={[
                   [[["걷기", "walking"], ["가", "subject marker"], ["걷기가", "walking as the subject"]], ["걷기", "walking", "is the noun form of the verb 걷다. 가 is the subject particle."]],
@@ -163,7 +164,9 @@ export function Intro({ openHangul = false }: { openHangul?: boolean }) {
             </> },
             { label: "Adjectives", content: <>
               <p>An <GrammarLabel term="Adjective">adjective</GrammarLabel> describes what someone or something is like. It can be the predicate or go before the noun it describes.</p>
-              <GlossaryExamples examples={introGlossary.Adjective.examples} />
+              <h3>Adjective types</h3>
+              <p><strong>Note.</strong> All Korean adjectives conjugate. The same four patterns help you form the everyday polite present. A particle can mark the noun being described. In <Korean>방이 작아요</Korean> (<em>the room is small</em>), <Korean>이</Korean> marks the room as the subject. The same subject marker works with every adjective pattern.</p>
+              <TypeTable showDefinitions title="Adjective types" typeHeading="Adjective pattern" rows={adjectiveTypes} />
               <ApplicationChecks unit="an adjective" showRulesHeading particles="Sometimes" conjugates note="The adjective stem takes an ending first. Some forms, like 건강하기 and 맵지, can then take a particle."
                 examples={[
                   [[["건강하기", "being healthy"], ["가", "subject marker"], ["건강하기가", "being healthy as the subject"]], ["건강하기", "being healthy", "is the noun form of the adjective 건강하다. 가 is the subject particle."], ["건강하기가 어렵다", "It’s hard to be healthy."]],
@@ -171,7 +174,8 @@ export function Intro({ openHangul = false }: { openHangul?: boolean }) {
                 ]}
               />
               <h3>Conjugation rules</h3>
-              <p>Drop <Korean>다</Korean> to get the adjective stem. Before the everyday polite ending, the irregular stem <Korean>맵-</Korean> (<em>spicy</em>) changes and combines with the ending to make <Korean>매워요</Korean> (<em>is spicy</em>).</p>
+              <p>Before a noun, most adjectives use <Korean>-(으)ㄴ</Korean>. Compare <Korean>작아요</Korean> (<em>is small</em>) with <Korean>작은 방</Korean> (<em>a small room</em>). Adjectives ending in <Korean>있다</Korean> or <Korean>없다</Korean> use <Korean>-는</Korean> here, as in <Korean>맛있는 음식</Korean> (<em>delicious food</em>).</p>
+              <GlossaryExamples examples={introGlossary.Adjective.examples} />
             </> },
           ]} />
         </LessonSection>
@@ -598,11 +602,13 @@ function ExplainExample({ focus: [korean, english, reason] }: { focus: ExampleFo
 }
 
 /** Present each category or application rule beside a Korean example. */
-function TypeTable({ title, typeHeading = 'Type', rows }: { title: string; typeHeading?: string; rows: readonly IntroType[] }) {
+function TypeTable({ title, typeHeading = 'Type', rows, showDefinitions = false }: { showDefinitions?: boolean; title: string; typeHeading?: string; rows: readonly IntroType[] }) {
   return <div className="table-wrap intro-table"><table aria-label={title}>
     <thead><tr><th scope="col">{typeHeading}</th><th scope="col">Korean</th><th scope="col">English</th></tr></thead>
     <tbody>{rows.map(([label, korean, english, focus]) => <tr key={label}>
-      <th scope="row">{isIntroTerm(label) ? <GrammarLabel term={label} /> : spokenText(label)}</th>
+      <th scope="row">{isIntroTerm(label) ? <GrammarLabel term={label} /> : spokenText(label)}
+        {showDefinitions && isIntroTerm(label) && <small><em>{spokenText(introGlossary[label].definition)}</em></small>}
+      </th>
       <td><Korean>{korean}</Korean></td>
       <td><em>{spokenText(english)}</em><WordGlosses korean={korean} english={english} /><p><ExplainExample focus={focus} /></p></td>
     </tr>)}</tbody>

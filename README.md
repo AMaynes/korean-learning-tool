@@ -1,6 +1,6 @@
 # Korean Learning Tool
 
-A standalone Korean practice workspace for English-speaking learners. Study words and grammar in Hangul, then use independently selected vocabulary lists in recall and sentence practice. The default page opens the practice tool. The separate Intro diagrams Hangul blocks and breaks down grammar with worked examples.
+A standalone Korean practice workspace for English-speaking learners. Study words and grammar in Hangul, then choose vocabulary lists for recall and use the full library in Grammar Trainer. The default page opens the practice tool. The separate Intro diagrams Hangul blocks and breaks down grammar with worked examples.
 
 **Website** [Korean Learning Tool](https://amaynes.github.io/korean-learning-tool/)
 
@@ -17,7 +17,7 @@ Open the URL printed by Vite.
 
 ## System overview
 
-The vocabulary registry resolves eight independent categories. Exercise engines use those selections for grammar practice, and the recall scheduler uses stable list and entry IDs. IndexedDB stores active deck selections, settings, and progress. The static app requires no account or backend.
+The vocabulary registry resolves eight independent categories. Grammar Trainer draws compatible words from the full library. The recall scheduler uses the selected list and stable entry IDs. IndexedDB stores active deck selections, settings, and progress. The static app requires no account or backend.
 
 ## Study modules
 

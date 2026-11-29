@@ -1,4 +1,5 @@
 /** Explain the generated Korean on a flip card and gloss the complete form in English. */
+import { sceneActions } from '../data/grammarVocabulary'
 import type { Rule } from '../data/grammar'
 import type { Entry } from '../data/model'
 import { batchim } from './korean'
@@ -41,6 +42,7 @@ export function particleFeedback(word: Entry, rule: Rule, applied: string, resul
 
 // Principal parts include the particle or preposition of multiword English verbs.
 const actions: Record<string, [string, string, string]> = {
+  ...Object.fromEntries(sceneActions.map(([word, base, past, ing]) => [word, [base, past, ing]])),
   하다: ['do','did','doing'], 있다: ['have','had','having'], 없다: ['lack','lacked','lacking'],
   가다: ['go','went','going'], 오다: ['come','came','coming'], 먹다: ['eat','ate','eating'],
   보다: ['see','saw','seeing'], 말하다: ['speak','spoke','speaking'], 알다: ['know','knew','knowing'],

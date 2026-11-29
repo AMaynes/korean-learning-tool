@@ -11,13 +11,14 @@
 
 import { useMemo, useState } from 'react'
 import { conjugationRules, particleRules, practiceFamilies } from '../data/grammar'
-import type { Category, WordList } from '../data/model'
-import { generate, matchesAnswer, matchesEnglishAnswer, shuffle, toEnglishPractice, toEnglishTargetPrefix } from '../engine/exercises'
+import { grammarVocabulary } from '../engine/registry'
+import { GrammarList } from './GrammarList'
+import { generate, matchesAnswer, matchesEnglishAnswer, shuffle, toEnglishPractice } from '../engine/exercises'
 import type { Exercise, RecallDirection } from '../engine/exercises'
 import { addScore } from '../engine/storage'
 import type { StudyState } from '../engine/storage'
-import { ActiveConfig, AnswerForm, DirectionSwitch, Empty, Icon, Korean, spokenText, StandalonePronunciationNote, Transform } from './shared'
-import type { Save, SelectList } from './shared'
+import { AnswerForm, DirectionSwitch, Empty, Icon, Korean, spokenText, StandalonePronunciationNote, Transform } from './shared'
+import type { Save } from './shared'
 
 const grammarModes = ['particles', 'conjugations', 'writing', 'decoding'] as const
 type GrammarMode = typeof grammarModes[number]
@@ -26,117 +27,56 @@ const labels: Record<GrammarMode, string> = {
   decoding: 'Sentence Decoding', writing: 'Sentence Writing',
 }
 
-const modeCategories: Record<GrammarMode, Category[]> = {
-  particles: ['nouns', 'pronouns', 'particles'],
-  conjugations: ['verbs', 'adjectives', 'conjugations'],
-  decoding: ['nouns', 'pronouns', 'verbs', 'adjectives', 'particles', 'conjugations'],
-  writing: ['nouns', 'pronouns', 'verbs', 'adjectives', 'particles', 'conjugations'],
-}
-
-type Scope = 'both' | 'nouns' | 'pronouns' | 'verbs' | 'adjectives'
-
-/** Provide exercise modes and their vocabulary and rule filters. */
-export function Practice({ active, lists, state, onSelect, save }: {
-  active: Record<Category, WordList>; lists: WordList[];
-  state: StudyState; onSelect: SelectList; save: Save
-}) {
+/** Choose a rule while drawing compatible words from the whole library. */
+export function Practice({ state, save }: { state: StudyState; save: Save }) {
   const [mode, setMode] = useState<GrammarMode>(grammarModes[0])
-  const [scope, setScope] = useState<Scope>('both')
-  const [revision, setRevision] = useState(0)
   const [direction, setDirection] = useState<RecallDirection>('en-to-ko')
   const reading = mode === 'writing' && direction === 'ko-to-en'
   const grammarMode = mode === 'particles' || mode === 'conjugations' ? mode : null
-  const ruleList = grammarMode ? active[grammarMode] : undefined
+  const ruleList = grammarMode ? grammarVocabulary[grammarMode] : undefined
   const families = grammarMode ? practiceFamilies[grammarMode] : undefined
   const catalog = grammarMode === 'particles' ? particleRules : conjugationRules
   const savedFocus = grammarMode ? state.grammarFocus?.[grammarMode] ?? '' : ''
   const focus = Object.hasOwn(catalog, savedFocus) ? savedFocus : (families && Object.hasOwn(families, savedFocus) ? families[savedFocus][0] : ruleList?.entries[0]?.id)
   const focusedRule = focus ? catalog[focus] : undefined
   const exercises = useMemo(() => {
-    let vocabulary = active
+    let vocabulary = grammarVocabulary
     if (grammarMode && focus && ruleList) {
-      const source = ruleList.entries.some(entry => entry.id === focus) ? ruleList : lists.find(list => list.id === grammarMode + '-all')!
-      vocabulary = { ...active, [grammarMode]: { ...source, entries: source.entries.filter(entry => entry.id === focus) } }
+      vocabulary = { ...grammarVocabulary, [grammarMode]: { ...ruleList, entries: ruleList.entries.filter(entry => entry.id === focus) } }
     }
-    const generated = generate(mode, vocabulary, scope)
+    const generated = generate(mode, vocabulary)
     return reading ? generated.map(exercise => toEnglishPractice(mode, exercise)) : generated
-  }, [mode, active, scope, focus, ruleList, lists, reading, grammarMode])
-  const scopeKey = modeCategories[mode].map(category => active[category].id).join(':')
-  const exerciseKey = exercises.map(exercise => exercise.id).join(',')
-  const targets = new Set(exercises.map(exercise => exercise.target))
-  const scores = Object.entries(state.scores[mode] ?? {}).filter(([target]) => targets.has(target)).map(([, score]) => score)
-  const correct = scores.reduce((total, score) => total + score.correct, 0)
-  const attempts = scores.reduce((total, score) => total + score.attempts, 0)
-  const mastered = scores.filter(score => score.mastered).length
-  const filters = mode === 'particles' ? ['nouns', 'pronouns'] as const : ['verbs', 'adjectives'] as const
+  }, [mode, focus, ruleList, reading, grammarMode])
 
   return <>
     <div className="section-heading"><div><h1>Grammar Trainer</h1>
       <p>Practice individual rules, then use them to build complete sentences.</p></div></div>
     <div className="segmented mode-tabs" aria-label="Grammar exercise">
-      {grammarModes.map(value => <button key={value} aria-pressed={mode === value} onClick={() => {
-        setMode(value); setScope('both')
-      }}>{labels[value]}</button>)}
+      {grammarModes.map(value => <button key={value} aria-pressed={mode === value} onClick={() => setMode(value)}>{labels[value]}</button>)}
     </div>
-    <div className="study-layout">
-      <section className="study-main" aria-label={labels[mode]}>
-        <details className="panel practice-selectors">
-          <summary>Active vocabulary</summary>
-          <ActiveConfig categories={modeCategories[mode]} lists={lists} active={active} onSelect={onSelect} />
-        </details>
-        {grammarMode && ruleList && families && <label className="field">
-          {grammarMode === 'particles' ? 'Particle type' : 'Conjugation type'}
-          <select value={focus} aria-label={grammarMode === 'particles' ? 'Particle type' : 'Conjugation type'}
-            onChange={event => {
-              const value = event.target.value
-              void save(previous => ({ ...previous, grammarFocus: { ...previous.grammarFocus, [grammarMode]: value } }))
-            }}>
-            {Object.entries(families).map(([name, ids]) => <optgroup key={name} label={name}>
-              {ids.filter(id => Object.values(families).find(group => group.includes(id)) === ids).map(id =>
-                <option key={id} value={id}>{catalog[id].english} · {catalog[id].korean}</option>)}
-            </optgroup>)}
-          </select>
-        </label>}
-        {mode === 'writing' && <DirectionSwitch direction={direction} onChange={setDirection} />}
-        {exercises.length ? <PracticeSession
-          key={`${mode}:${direction}:${scopeKey}:${scope}:${focus}:${revision}:${exerciseKey}`}
-          pattern={focusedRule?.korean} mode={mode} reading={reading} exercises={exercises} save={save}
-        /> : <Empty title="No compatible exercises">
-          <p>{ruleList ? 'This focus has no matches for the active lists and word category. Change your focus or expand Active vocabulary to choose another list.' :
-            'Choose compatible active lists. Generated sentences use the Present Polite ending and words that fit a sentence frame.'}</p>
-        </Empty>}
-      </section>
-      <aside className="study-aside">
-        {ruleList && <div className="panel aside-panel practice-options">
-          <div className="aside-title"><Icon name="settings" /><h2>Practice options</h2></div>
-          <label className="field">Word category<select aria-label="Word category" value={scope} onChange={event => setScope(event.target.value as Scope)}>
-            <option value="both">Both active categories</option>
-            {filters.map(filter => <option value={filter} key={filter}>{filter[0].toUpperCase() + filter.slice(1)}</option>)}
-          </select></label>
-
-        </div>}
-        <div className="panel aside-panel">
-          <div className="aside-title"><Icon name="grid" /><h2>Practice progress</h2></div>
-          <dl className="stats">
-            <div><dt>Checked</dt><dd>{attempts}</dd></div>
-            <div><dt>Accuracy</dt><dd>{attempts ? Math.round(correct / attempts * 100) + '%' : '—'}</dd></div>
-            <div><dt>Mastered</dt><dd>{mastered} / {targets.size}</dd></div>
-          </dl>
-          <p className="inline-note">Three correct checks in a row master a practice item.</p>
-          <button className="text-button" onClick={async () => {
-            if (!window.confirm(`Reset ${labels[mode]} progress for the selected direction?`)) return
-            if (await save(previous => {
-              const remaining = Object.entries(previous.scores[mode] ?? {}).filter(([target]) =>
-                target.startsWith(toEnglishTargetPrefix) !== reading)
-              const next = { ...previous.scores }
-              if (remaining.length) next[mode] = Object.fromEntries(remaining)
-              else delete next[mode]
-              return { ...previous, scores: next }
-            })) setRevision(value => value + 1)
-          }}>Reset this direction’s progress</button>
-        </div>
-      </aside>
-    </div>
+    <section className="study-main" aria-label={labels[mode]}>
+      {grammarMode && ruleList && families && <label className="field">
+        {grammarMode === 'particles' ? 'Particle type' : 'Conjugation type'}
+        <select value={focus} aria-label={grammarMode === 'particles' ? 'Particle type' : 'Conjugation type'}
+          onChange={event => {
+            const value = event.target.value
+            void save(previous => ({ ...previous, grammarFocus: { ...previous.grammarFocus, [grammarMode]: value } }))
+          }}>
+          {Object.entries(families).map(([name, ids]) => <optgroup key={name} label={name}>
+            {ids.filter(id => Object.values(families).find(group => group.includes(id)) === ids).map(id =>
+              <option key={id} value={id}>{catalog[id].english} · {catalog[id].korean}</option>)}
+          </optgroup>)}
+        </select>
+      </label>}
+      {mode === 'writing' && <DirectionSwitch direction={direction} onChange={setDirection} />}
+      {exercises.length ? <PracticeSession
+        key={`${mode}:${direction}:${focus}`}
+        pattern={focusedRule?.korean} mode={mode} reading={reading} exercises={exercises} save={save}
+      /> : <Empty title="No compatible exercises">
+        <p>{ruleList ? 'No words in the library fit this rule yet.' :
+          'No sentences are available for this exercise.'}</p>
+      </Empty>}
+    </section>
   </>
 }
 
@@ -184,7 +124,7 @@ function RuleCard({ mode, pattern, exercise, number, total, advance, save }: {
     setBusy(false)
   }
   return <article className="panel exercise-panel">
-    <div className="card-meta"><span>{labels[mode]}</span><span>Card {number} of {total}</span></div>
+    <div className="card-meta"><span>{labels[mode]}</span><div className="button-row"><span>Card {number} of {total}</span><GrammarList category={mode} /></div></div>
     <div className="exercise-prompt">
       <span className="eyebrow">{exercise.cue}</span>
       <h2><Korean>{flipped ? form.result : form.original}</Korean></h2>

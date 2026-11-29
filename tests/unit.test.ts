@@ -19,10 +19,18 @@ import { generate, matchesAnswer, matchesEnglishAnswer, recallCard, toEnglishPra
 import { attach, batchim, conjugate } from '../src/engine/korean'
 import { emptyDeck, recordRecall, nextRecall } from '../src/engine/mastery'
 import { hangulAlphabet } from '../src/engine/pronunciation'
-import { activeLists, builtInLists, defaultSelection, entryRule, selectableLists } from '../src/engine/registry'
+import { activeLists, builtInLists, defaultSelection, entryRule, grammarVocabulary, selectableLists } from '../src/engine/registry'
 import { addScore, defaults, importBackup } from '../src/engine/storage'
 
 describe('vocabulary registry', () => {
+  it('includes scene words in compatible grammar exercises and keeps distinct meanings', () => {
+    const particles = generate('particles', grammarVocabulary)
+    expect(particles.some(card => card.prompt === '흑요석' && card.answer === '흑요석을')).toBe(true)
+    const teaAndCar = particles.filter(card => card.prompt === '차' && card.answer === '차를')
+    expect(new Set(teaAndCar.map(card => card.transformation?.originalMeaning.toLowerCase()))).toEqual(new Set(['tea', 'car']))
+    expect(generate('conjugations', grammarVocabulary).some(card => card.prompt === '공부하다' && card.answer === '공부했어요')).toBe(true)
+  })
+
   it('gives every library entry one semantic group across individual and full lists', () => {
     for (const list of selectableLists) {
       const groups = libraryGroups(list)

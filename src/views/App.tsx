@@ -132,7 +132,7 @@ export function App() {
             {id === 'library' && <hr className="module-divider" />}
           </Fragment>)}
         </nav>
-        <nav className="sidebar-bottom" aria-label="Study preferences"><a href="#settings"><Icon name="settings" /><span>Active vocabulary</span></a></nav>
+        {view !== 'grammar' && <nav className="sidebar-bottom" aria-label="Study preferences"><a href="#settings"><Icon name="settings" /><span>Active vocabulary</span></a></nav>}
       </aside>}
       <main id="main" ref={heading} tabIndex={-1} className="main">
         {notice && <p className="status-message" role="status">{notice}</p>}
@@ -146,9 +146,8 @@ export function App() {
         {state && view === 'library' && <Library category={category} setCategory={setCategory} active={active[category]}
           lists={lists} onSelect={onSelect} />}
         {resourcePage && <VideoResources page={resourcePage} />}
-        {state && view === 'grammar' && <Practice key={view + revision}
-          active={active} lists={lists} state={state} onSelect={onSelect} save={save} />}
-        <footer className="footer"><span><Korean>한국어 연습</Korean></span><span>{toolActive && !resourcePage && view !== 'reading' ? `Active ${categories[category].toLowerCase()} · ${active[category].name}` : 'Korean Learning Tool'}</span></footer>
+        {state && view === 'grammar' && <Practice key={view + revision} state={state} save={save} />}
+        <footer className="footer"><span><Korean>한국어 연습</Korean></span><span>{(view === 'recall' || view === 'library') ? `Active ${categories[category].toLowerCase()} · ${active[category].name}` : 'Korean Learning Tool'}</span></footer>
       </main>
     </div>
   </>

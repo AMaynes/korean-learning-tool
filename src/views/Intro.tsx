@@ -20,12 +20,12 @@ import { hangulAlphabet } from '../engine/pronunciation'
 import { Icon, Korean, spokenText, SpokenWord, speakKorean, stopKoreanAudio } from './shared'
 
 const sections = [
-  ['hangul', 'Hangul + Pronunciation'],
-  ['nominals', 'Nominals'],
-  ['predicates', 'Predicates'],
-  ['modifiers', 'Modifiers + Particles + Conjugation'],
-  ['independent', 'Independent Forms'],
-  ['sentence', 'Sentence Structures'],
+  ['hangul', 'Hangul + Pronunciation', 'Read the letters, hear their sounds, and see how they fit into syllable blocks.'],
+  ['nominals', 'Nominals', 'Name people and things, refer to them with pronouns, and count them.'],
+  ['predicates', 'Predicates', 'Use verbs for actions and adjectives for qualities or states.'],
+  ['modifiers', 'Modifiers + Particles + Conjugation', 'Add detail, mark each word’s role, and change the ending of a predicate.'],
+  ['independent', 'Independent Forms', 'Use expressions that can stand alone, such as greetings and replies.'],
+  ['sentence', 'Sentence Structures', 'Put the pieces together to make statements, ask questions, and give instructions.'],
 ]
 
 /** The letters occupying the initial, vowel, and optional final slots of a block. */
@@ -74,25 +74,37 @@ export function Intro({ openHangul = false }: { openHangul?: boolean }) {
   <div className="intro" onKeyDown={event => {
     if (event.key === 'Escape' && explanation) closeExplanation()
   }}>
-    <div className="section-heading"><div>
+    <div className="section-heading">
       <h1>An intro to Korean</h1>
-      <p><strong>Note:</strong> This tool is here to help you get started with Korean. Kori is a fun app that makes practice easier, too. Above all, practice a little every day. Those short sessions add up in any language.</p>
-      <p>Build up to <em>“Today I’m eating spicy food at home.”</em> Choose a tab to see its examples and rules. Select an underlined term for three examples.</p>
-    </div><a className="button primary" href="#recall">Go to practice <Icon name="arrow" /></a></div>
-
+      <a className="button primary" href="#recall">Go to practice <Icon name="arrow" /></a>
+    </div>
+    <section className="panel intro-overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Overview</h2>
+      <p>Hello! This guide is here to help you get started with Korean. A few building blocks explain much of what you’ll see in everyday sentences.</p>
+      <nav aria-label="Lesson contents"><ul>
+        {sections.map(([id, label, description]) => <li key={id}>
+          <button type="button" className="text-button" aria-controls={id} onClick={() => {
+            const section = document.getElementById(id)
+            if (!(section instanceof HTMLDetailsElement)) return
+            section.open = true
+            setExplanation(null)
+            section.querySelector('summary')?.focus({ preventScroll: true })
+            section.scrollIntoView({ block: 'start' })
+          }}>{label}</button>
+          <span>{description}</span>
+        </li>)}
+      </ul></nav>
+      <p>Explore the lessons in order or start with a topic you’re curious about. Finish with <strong>Sentence Structures</strong> to see how the words and endings work together. Tap an underlined grammar term for examples.</p>
+      <h3>Tips for practice</h3>
+      <ul>
+        <li><strong>Practice every day.</strong> Try reading one sentence aloud, then recall its meaning before you look.</li>
+        <li><strong>Use a mnemonic or mind map.</strong> Picture your kitchen and place one Korean word at each spot you pass.</li>
+        <li><strong>Use your daily routine.</strong> Name the door as you leave home or describe what you order at a café.</li>
+        <li><strong>Try comprehensible input.</strong> Pick a <a href="#comprehensible-input">video</a> you can mostly follow from the pictures and context. Replay a short part and listen for familiar words.</li>
+        <li><strong>Try Kori.</strong> It’s another fun way to fit Korean practice into your day.</li>
+      </ul>
+    </section>
     <div className="intro-layout">
-      <aside className="panel intro-index" aria-label="On this page">
-        <h2>On this page</h2>
-        {sections.map(([id, label]) => <button key={id} className="text-button" onClick={() => {
-          const section = document.getElementById(id)
-          if (!(section instanceof HTMLDetailsElement)) return
-          section.open = true
-          setExplanation(null)
-          section.querySelector('summary')?.focus({ preventScroll: true })
-          section.scrollIntoView({ block: 'start' })
-        }}>{label}</button>)}
-      </aside>
-
       <div className="intro-content">
         <LessonSection id="hangul" title="Hangul + Pronunciation" initiallyOpen={openHangul}>
           <LessonTabs sectionId="hangul" tabs={[
@@ -101,7 +113,7 @@ export function Intro({ openHangul = false }: { openHangul?: boolean }) {
           ]} />
         </LessonSection>
 
-        <LessonSection id="nominals" title="Nominals" initiallyOpen>
+        <LessonSection id="nominals" title="Nominals">
           <p>Nouns, pronouns, and numerals can act as <GrammarLabel term="Nominal">nominals</GrammarLabel>.</p>
           <LessonTabs sectionId="nominals" tabs={[
             { label: "Nouns", content: <>

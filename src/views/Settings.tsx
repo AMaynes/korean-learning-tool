@@ -31,7 +31,7 @@ export function Settings({ state, lists, active, onSelect, save, invalidate }: {
   return <>
     <div className="section-heading"><div><h1>Study settings</h1><p>Manage your active lists and study data.</p></div></div>
     <section className="panel settings-panel"><h2>Active vocabulary</h2>
-      <p>Every category has its own list. Practice uses the selections shown here.</p>
+      <p>These lists control Vocabulary Recall and the Vocabulary Library. Grammar Trainer uses the full library.</p>
       <ActiveConfig lists={lists} active={active} onSelect={onSelect} />
     </section>
     <section className="panel settings-panel"><h2>Study data</h2><p>Progress is saved in this browser. Export a backup to move it to another device.</p>

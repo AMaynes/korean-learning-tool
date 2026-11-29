@@ -173,9 +173,6 @@ details p { font-size: 13px; margin-bottom: 7px; }
 .transform strong { color: var(--accent); font-size: clamp(17px, 2.3vw, 24px); }
 .transform span:not([lang]) { color: var(--muted); font-size: 12px; }
 .mode-tabs { margin-bottom: 16px; }
-.practice-selectors { padding: 4px 16px; }
-.practice-selectors[open] { padding-bottom: 15px; }
-.practice-options { display: grid; gap: 12px; }
 .exercise-prompt { padding: 21px 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--subtle); }
 .exercise-prompt h2 { margin: 8px 0 4px; font-size: clamp(24px, 3vw, 36px); letter-spacing: -.04em; overflow-wrap: anywhere; }
 .exercise-prompt p { margin-top: 6px; font-size: 14px; }
@@ -186,10 +183,13 @@ details p { font-size: 13px; margin-bottom: 7px; }
 .token.selected, .token:hover { background: var(--accent-bg); color: var(--accent); }
 .model-answer { display: grid; gap: 5px; margin: 10px 0; padding: 10px; border-radius: 8px; background: var(--accent-bg); color: var(--accent); }
 .model-answer strong { font-size: 18px; }
-.intro-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 18px; align-items: start; }
-.intro-index { display: grid; justify-items: start; align-content: start; gap: 4px; padding: 14px; position: sticky; top: 16px; }
-.intro-index h2 { font-size: 14px; margin: 5px 0; }
-.intro-index .text-button { min-height: 30px; }
+.intro-overview { display: grid; gap: 12px; padding: clamp(16px, 3vw, 27px); margin-bottom: 16px; }
+.intro-overview nav ul { display: grid; gap: 6px; padding: 0; list-style: none; }
+.intro-overview nav li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); align-items: baseline; gap: 4px 16px; }
+.intro-overview nav .text-button { justify-self: start; text-align: left; }
+.intro-overview nav span { color: var(--muted); }
+.intro-overview > ul { padding-left: 1.25em; }
+.intro-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
 .intro-content { display: grid; gap: 13px; min-width: 0; }
 .intro-panel { display: grid; gap: 12px; padding: clamp(16px, 3vw, 27px); }
 .intro-panel h2 { font-size: 24px; letter-spacing: -.035em; scroll-margin-top: 15px; }
@@ -270,7 +270,7 @@ details p { font-size: 13px; margin-bottom: 7px; }
 
 @media (min-width: 1024px) {
   .full-frame:has(.intro) { max-width: 1380px; }
-  .intro-layout { grid-template-columns: 175px minmax(0, 1fr) clamp(226px, 20vw, 264px); }
+  .intro-layout { grid-template-columns: minmax(0, 1fr) clamp(226px, 20vw, 264px); }
   .intro-explanation { position: sticky; top: 16px; max-height: calc(100dvh - 32px); }
 }
 @media (max-width: 1023px) {
@@ -407,8 +407,7 @@ td [lang="ko"] { color: var(--accent); font-weight: 650; }
   .section-heading { align-items: start; flex-direction: column; gap: 10px; margin-bottom: 14px; }
   .section-heading .segmented { align-self: stretch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .study-layout, .intro-layout { grid-template-columns: minmax(0, 1fr); }
-  .intro-index { position: static; display: flex; flex-wrap: wrap; gap: 0 13px; }
-  .intro-index h2 { width: 100%; }
+  .intro-overview nav li { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .intro-pairs { grid-template-columns: minmax(0, 1fr); }
   .intro-table th, .intro-table td { padding: 6px; }
   .recall-face { min-height: 190px; }
@@ -419,7 +418,7 @@ td [lang="ko"] { color: var(--accent); font-weight: 650; }
   .button, .answer-form .button, .segmented button, .token { min-height: 44px; }
   .field select, .field input, .field textarea { min-height: 44px; font-size: 16px; }
   .answer-form { display: grid; align-items: stretch; }
-  .practice-selectors .config-grid, .settings-panel .config-grid { grid-template-columns: minmax(0, 1fr); }
+  .settings-panel .config-grid { grid-template-columns: minmax(0, 1fr); }
   .library-tools.topic-library-tools { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 .library-tools { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; }
   .library-tools .field:last-child { grid-column: 1 / -1; }

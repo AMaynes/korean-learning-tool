@@ -8,8 +8,7 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 try {
   const { hangulAlphabet } = await server.ssrLoadModule('/src/engine/pronunciation.ts')
   const { generate, recallCard } = await server.ssrLoadModule('/src/engine/exercises.ts')
-  const { activeLists, selectableLists } = await server.ssrLoadModule('/src/engine/registry.ts')
-  const active = activeLists(Object.fromEntries(selectableLists.filter(list => list.id.endsWith('-all')).map(list => [list.category, list.id])))
+  const { grammarVocabulary: active, selectableLists } = await server.ssrLoadModule('/src/engine/registry.ts')
   const prompts = new Set([...hangulAlphabet.vowels, ...hangulAlphabet.consonants].map(card => card.sound))
   const { readingAudioPrompts } = await server.ssrLoadModule('/src/engine/readingPassages.ts')
   for (const text of readingAudioPrompts) prompts.add(text)
@@ -18,7 +17,7 @@ try {
   }
   const practiceForms = []
   for (const mode of ['particles', 'conjugations']) {
-    for (const exercise of generate(mode, active)) practiceForms.push(exercise.answer)
+    for (const exercise of generate(mode, active)) practiceForms.push(exercise.prompt, exercise.answer)
   }
   // Sentence cards pronounce words separately, including inflected subjects.
   for (const pronouns of selectableLists.filter(list => list.category === 'pronouns')) {

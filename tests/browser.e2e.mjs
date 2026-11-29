@@ -328,14 +328,20 @@ describe('deployed study workflow', { concurrency: false }, () => {
       await sentenceExamples.getByRole('tab', { name: title, exact: true }).click()
       const panel = sentenceExamples.getByRole('tabpanel', { name: title, exact: true })
       await panel.locator('figure').first().waitFor()
-      for (const example of await panel.locator('figure').all()) {
+      for (const example of await panel.locator('figure:has(.intro-parts)').all()) {
         const words = await example.locator('dd [lang="ko"]').allTextContents()
         assert.equal(await example.locator('figcaption [lang="ko"]').innerText(), words.join(' '))
       }
       assert.equal(await sentenceExamples.getByRole('tabpanel').count(), 1)
     }
-    const fullSentence = sentenceExamples.getByRole('tabpanel', { name: 'Statements' }).locator('figure')
-    assert.equal(await fullSentence.count(), 1)
+    const statements = sentenceExamples.getByRole('tabpanel', { name: 'Statements' })
+    const statementFigures = statements.locator('figure')
+    assert.equal(await statementFigures.count(), 2)
+    const linked = statementFigures.nth(1)
+    assert.equal(await linked.locator('figcaption [lang="ko"]').innerText(), '저는 밥을 먹고 학교에 가서 친구를 만나요.')
+    assert.equal(await linked.locator('figcaption em').innerText(), 'I eat rice, go to school, and meet a friend there.')
+    assert.deepEqual(await linked.locator('tbody td:first-child [lang="ko"]').allTextContents(), ['저는 밥을 먹고', '학교에 가서', '친구를 만나요'])
+    const fullSentence = statementFigures.first()
     assert.deepEqual(await fullSentence.locator('dd [lang="ko"]').allTextContents(), ['저는', '밥을', '먹어요.'])
     assert.deepEqual(await fullSentence.locator('dd small').allTextContents(), ['I', 'rice', 'eat'])
     assert.deepEqual(await fullSentence.locator('.intro-grammar-label').allTextContents(), ['Topic', 'Object', 'Predicate'])

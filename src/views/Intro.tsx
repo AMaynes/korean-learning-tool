@@ -424,6 +424,9 @@ function SentenceStructure() {
         ]} meaning="I eat rice." />
         <p>Here, <Korean>저</Korean> (<em>I</em>) is both the topic and the subject. <Korean>는</Korean> marks the topic, and the speaker is the one eating. In other sentences, the topic and subject can differ.</p>
         <p>When it’s clear who’s eating, you can leave out <Korean><SpokenWord word="저는">저<u>는</u></SpokenWord></Korean> (<em>I</em>) and say <Korean><SpokenWord word="밥을">밥<u>을</u></SpokenWord> 먹어요</Korean> (<em>I eat rice</em>).</p>
+        <h3>Link three actions</h3>
+        <p>Keep each action at the end of its own Korean clause. The first two verbs take connecting endings. Particles mark the nouns. The last verb finishes the statement.</p>
+        <LinkedStatement />
       </> },
       { label: 'Questions', content: <>
         <h3>Ask for information</h3>
@@ -469,6 +472,46 @@ function SyllableBlock({ letters: [initial, vowel, result, endings = []], positi
     </div>
     <span aria-hidden="true" className="syllable-arrow">→</span>
     <strong className="syllable-result"><Korean>{result}</Korean></strong>
+  </figure>
+}
+
+/** Read each clause in Korean order, then move its verb into English order. */
+function LinkedStatement() {
+  const clauses = [
+    {
+      words: [['저', '는'], ['밥', '을'], ['먹', '고']],
+      literal: 'I · rice · eat and', english: 'I eat rice,',
+      rule: '는 marks the topic. 을 marks the object. 먹- + -고 links eating to the next action.',
+    },
+    {
+      words: [['학교', '에'], ['가', '서']],
+      literal: 'school-to · go and then', english: 'go to school,',
+      rule: '에 marks the destination. 가- + -아서 becomes 가서 and links going to school with what happens there.',
+    },
+    {
+      words: [['친구', '를'], ['만나', '요']],
+      literal: 'a friend · meet', english: 'and meet a friend there.',
+      rule: '를 marks the object. 만나요 ends the sentence politely. The speaker does all three actions, so 저는 appears only once.',
+    },
+  ] as const
+  function markedWords(words: readonly (readonly [string, string])[]) {
+    return words.map(([stem, suffix], i) => <Fragment key={stem}>
+      {i > 0 && ' '}<SpokenWord word={stem + suffix}>{stem}<u>{suffix}</u></SpokenWord>
+    </Fragment>)
+  }
+  return <figure className="intro-example linked-statement">
+    <figcaption>
+      <ExampleNumber />
+      <strong><Korean>{markedWords(clauses.flatMap<readonly [string, string]>(clause => clause.words))}.</Korean></strong><br />
+      <em>{clauses.map(clause => clause.english).join(' ')}</em>
+    </figcaption>
+    <table aria-label="Three clauses in Korean and English order">
+      <thead><tr><th scope="col">Korean order</th><th scope="col">English order</th></tr></thead>
+      <tbody>{clauses.map(({ words, literal, english, rule }) => <tr key={english}>
+        <td><Korean>{markedWords(words)}</Korean><br /><em>{literal}</em></td>
+        <td><em>{english}</em><p>{spokenText(rule)}</p></td>
+      </tr>)}</tbody>
+    </table>
   </figure>
 }
 
